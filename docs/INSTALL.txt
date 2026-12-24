@@ -1,9 +1,13 @@
 PARALIVES ONLINE - play Paralives together (2 to 4 players)
 
 INSTALL (every player)
+ Run ParalivesOnline-<version>-Setup.exe. It finds the game and brings everything it needs, BepInEx included.
+ To remove the mod: Windows Settings > Apps > Paralives Online.
+ Remove any other multiplayer mod. Everybody needs the same game version and the same mod version.
+
+ By hand, with the zip:
  1. Install BepInEx 5.4.23 (x64, Mono) in the Paralives folder: https://github.com/BepInEx/BepInEx/releases
- 2. Extract this zip over the Paralives folder. The file must end up in BepInEx\plugins\ParalivesOnline\ParalivesOnline.dll
- 3. Remove any other multiplayer mod. Everybody needs the same game version and the same mod version.
+ 2. Extract the zip over the Paralives folder. The file must end up in BepInEx\plugins\ParalivesOnline\ParalivesOnline.dll
 
 PLAY
  Host:   load your game, press F8, "Host this game", then "Invite friends (Steam)".

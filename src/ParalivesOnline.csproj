@@ -4,6 +4,8 @@
     <AssemblyName>ParalivesOnline</AssemblyName>
     <RootNamespace>ParalivesOnline</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <!-- keeps this PC's folder and user name out of the published DLL -->
+    <PathMap>$(MSBuildProjectDirectory)=/ParalivesOnline</PathMap>
     <DefineConstants Condition="'$(Beta)'=='true'">$(DefineConstants);BETA</DefineConstants>
     <GameDir Condition="'$(GameDir)'==''">C:\Program Files (x86)\Steam\steamapps\common\Paralives</GameDir>
     <Managed>$(GameDir)\Paralives_Data\Managed</Managed>

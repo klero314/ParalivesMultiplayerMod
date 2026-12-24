@@ -34,7 +34,7 @@ Con `-HostAuto`, los resultados salen como `TEST … PASS|FAIL` en `testenv\*\Be
 
 ## Publicar
 
-`powershell -ExecutionPolicy Bypass -File tools\release.ps1` crea `dist\ParalivesOnline-<versión>.zip`. Con `-Beta`, la versión que graba las sesiones; `node tools\report.mjs` resume la última. Instrucciones para jugadores: [docs/INSTALL.txt](docs/INSTALL.txt).
+`powershell -ExecutionPolicy Bypass -File tools\release.ps1` crea en `dist\` el instalador (`ParalivesOnline-<versión>-Setup.exe`) y el `.zip` para instalar a mano. `tools\test-installer.ps1` prueba el instalador en carpetas falsas. Con `-Beta`, la versión que graba las sesiones; `node tools\report.mjs` resume la última. Instrucciones para jugadores: [docs/INSTALL.txt](docs/INSTALL.txt).
 
 Las copias usan `testenv\`: no tocan tus partidas ni la instalación de Steam. Necesitan unos 15 GB de RAM libres entre las dos.
 
@@ -51,5 +51,6 @@ Las copias usan `testenv\`: no tocan tus partidas ni la instalación de Steam. N
 | `src/BetaReport.cs` | Grabador de sesiones, solo en la beta |
 | `src/Pickers.cs` | Ventanas de «elige un personaje» |
 | `src/Panel.cs` | Panel F8 |
+| `installer/` | Instalador (Inno Setup) y sus imágenes |
 | `src/TestDriver.cs`, `SelfTest.cs`, `HomeTest.cs`, `MiscTest.cs` | Bot y pruebas |
 | `reference/` | Juego descompilado, solo local, nunca publicar |

@@ -3,3 +3,4 @@ testenv/
 bin/
 obj/
 dist/
+.cache/
