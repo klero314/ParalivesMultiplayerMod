@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 dotnet build "$root\src\ParalivesOnline.csproj" -c Release -v q --nologo "-p:Beta=$($Beta.IsPresent.ToString().ToLower())" "-p:GameDir=$Game"
 if ($LASTEXITCODE) { throw 'build failed' }
-$version = [regex]::Match((Get-Content "$root\src\Plugin.cs" -Raw), 'BepInPlugin\("[^"]+", "[^"]+", "([^"]+)"').Groups[1].Value + $(if ($Beta) { '-beta' })
+$version = [regex]::Match((Get-Content "$root\src\Plugin.cs" -Raw), 'Version = "([^"]+)"').Groups[1].Value + $(if ($Beta) { '-beta' })
 $stage = Join-Path ([IO.Path]::GetTempPath()) "ParalivesOnline-$version"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force "$stage\BepInEx\plugins\ParalivesOnline", "$root\dist" | Out-Null
