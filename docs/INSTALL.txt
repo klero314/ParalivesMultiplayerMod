@@ -1,0 +1,21 @@
+PARALIVES ONLINE - play Paralives together (2 to 4 players)
+
+INSTALL (every player)
+ 1. Install BepInEx 5.4.23 (x64, Mono) in the Paralives folder: https://github.com/BepInEx/BepInEx/releases
+ 2. Extract this zip over the Paralives folder. The file must end up in BepInEx\plugins\ParalivesOnline\ParalivesOnline.dll
+ 3. Remove any other multiplayer mod. Everybody needs the same game version and the same mod version.
+
+PLAY
+ Host:   load your game, press F8, "Host this game", then "Invite friends (Steam)".
+ Friend: stay in the main menu, accept the Steam invitation, press F8 and choose how to live:
+         - "live with the host": the same household
+         - "my own household": create a new family and buy a house, or take over an existing household
+
+ Local network without Steam: the friend types the host's address in the F8 panel (TCP port 7890).
+ Only do this on a network you trust: that connection has no password.
+
+GOOD TO KNOW
+ - The world lives in the host's save. Before hosting, a copy is kept in "ParalivesOnline backups",
+   next to your saves (the last 5).
+ - Time is shared: any player can pause or change the speed, for everybody.
+ - Unofficial mod, not affiliated with the makers of Paralives.

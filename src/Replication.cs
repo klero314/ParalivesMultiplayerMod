@@ -1,0 +1,128 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Setting;
+using UnityEngine;
+
+namespace ParalivesOnline
+{
+    [Serializable]
+    public class QueueWire
+    {
+        public List<AssetCharacterDataInteraction> Queue = new List<AssetCharacterDataInteraction>();
+        public List<ulong> Leaf = new List<ulong>();   // animation clip unit playing now, per interaction
+        public ulong Carrying, CarriedBy;
+        public int CarriedState, CarriedItem;
+        public ItemIDAndSlotOption RestrictedOnItem;
+    }
+
+    public static class CharacterState
+    {
+        public static string SerializeQueue(AssetCharacterData d)
+        {
+            var wire = new QueueWire
+            {
+                Queue = d.CurrentInteractionsInQueue, Carrying = d.CarryingCharacterGUID, CarriedBy = d.CarriedByCharacterGUID,
+                CarriedState = (int)d.CarriedState, CarriedItem = d.CarriedItemInstanceID, RestrictedOnItem = d.RestrictedOnItem,
+            };
+            foreach (var i in d.CurrentInteractionsInQueue)
+            {
+                var a = i.AnimationContainerPlayingData;
+                wire.Leaf.Add(a == null || a.CompletedTheAnimationContainer ? 0 : a.CurrentlyPlayingAnimation?.GUID ?? 0);
+            }
+            return JsonUtility.ToJson(wire);
+        }
+
+        public static void WriteTransform(BinaryWriter w, AssetCharacterData d)
+        {
+            w.Write(d.Position.x); w.Write(d.Position.y); w.Write(d.Position.z);
+            w.Write(d.Rotation.x); w.Write(d.Rotation.y); w.Write(d.Rotation.z); w.Write(d.Rotation.w);
+            w.Write(d.CurrentPosture);
+            w.Write(d.CurrentRabbitHole);
+            w.Write((int)d.TownAutonomyDestinationState);
+            w.Write(d.CurrentTownAutonomyTargetLot);
+        }
+    }
+
+    // Client-side copy of one character.
+    public class Replica
+    {
+        private Vector3 _position;
+        private Quaternion _rotation = Quaternion.identity;
+        private bool _placed;
+        private QueueWire _wire;
+        private string _waiting;   // the host sends the queue only when it changes: keep it until a newborn arrives
+
+        public void Read(BinaryReader r, AssetCharacter character)
+        {
+            _position = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            _rotation = new Quaternion(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            ulong posture = r.ReadUInt64();
+            ulong rabbitHole = r.ReadUInt64();
+            var destination = (TownAutonomyDestinationState)r.ReadInt32();
+            ulong targetLot = r.ReadUInt64();
+            string queue = r.ReadBoolean() ? r.ReadString() : null;
+            if (character == null) { _waiting = queue ?? _waiting; return; }   // born after we joined
+            queue ??= _waiting;
+            _waiting = null;
+
+            var d = character.Data;
+            d.CurrentPosture = posture;
+            d.CurrentRabbitHole = rabbitHole;
+            d.TownAutonomyDestinationState = destination;
+            d.CurrentTownAutonomyTargetLot = targetLot;
+            if (queue != null) ApplyQueue(d, _wire = JsonUtility.FromJson<QueueWire>(queue));
+        }
+
+        private static void ApplyQueue(AssetCharacterData d, QueueWire wire)
+        {
+            var old = d.CurrentInteractionsInQueue;
+            for (int i = 0; i < wire.Queue.Count; i++)
+            {
+                var now = wire.Queue[i];
+                var before = old.Find(x => x.GUID == now.GUID);
+                now.Item = now.ItemInstanceID == -1 ? null : ItemManager.Instance.GetItemByInstanceID(now.ItemInstanceID);
+                var container = before?.AnimationContainerPlayingData;
+                ulong leaf = wire.Leaf[i];
+                if (leaf == 0) container = null;
+                else if (container == null || container.HierarchyCursorLeaf() != leaf)
+                    container = new AnimationContainerPlayingData(now.AnimationContainerPlayingData.RootAnimationUnitGUID)
+                    {
+                        // Pointing the cursor at the clip skips the random and conditional choices the host already made.
+                        HierarchyCursor = new List<AnimationContainerHierarchyCursor> { new AnimationContainerHierarchyCursor { AnimationUnitGUID = leaf } },
+                        LastPlayingAnimationGUID = leaf,
+                    };
+                now.AnimationContainerPlayingData = container;
+            }
+            d.CurrentInteractionsInQueue = wire.Queue;
+            ApplyCarrying(d, wire);
+            d.CarriedItemInstanceID = wire.CarriedItem;
+            d.RestrictedOnItem = wire.RestrictedOnItem;
+        }
+
+        private static void ApplyCarrying(AssetCharacterData d, QueueWire wire)
+        {
+            d.CarryingCharacterGUID = wire.Carrying;
+            d.CarriedByCharacterGUID = wire.CarriedBy;
+            d.CarriedState = (CharacterCarriedStates)wire.CarriedState;
+        }
+
+        public void Smooth(AssetCharacter character)
+        {
+            if (character == null) return;
+            var d = character.Data;
+            // The game drops anybody whose model is not loaded yet, such as a baby that has just arrived.
+            if (_wire != null && (d.CarryingCharacterGUID != _wire.Carrying || d.CarriedByCharacterGUID != _wire.CarriedBy)) ApplyCarrying(d, _wire);
+            bool jump = !_placed || (d.Position - _position).sqrMagnitude > 9f;
+            float t = jump ? 1f : 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime);
+            d.Position = Vector3.Lerp(d.Position, _position, t);
+            d.Rotation = Quaternion.Slerp(d.Rotation, _rotation, t);
+            _placed = true;
+        }
+    }
+
+    internal static class ContainerExtensions
+    {
+        public static ulong HierarchyCursorLeaf(this AnimationContainerPlayingData c) => c.CurrentlyPlayingAnimation?.GUID ?? c.LastPlayingAnimationGUID;
+    }
+}

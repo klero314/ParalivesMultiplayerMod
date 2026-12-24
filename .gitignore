@@ -1,0 +1,5 @@
+reference/
+testenv/
+bin/
+obj/
+dist/

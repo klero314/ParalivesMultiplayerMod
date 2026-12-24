@@ -1,0 +1,51 @@
+# Paralives Online
+
+Mod multijugador para Paralives. Plan y estado: [docs/PLAN.md](docs/PLAN.md).
+
+## Probar tú solo, en un PC
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\testenv.ps1
+```
+
+Abre dos copias del juego. La ventana **host** es tuya; la **client** la maneja un bot.
+
+1. En tu ventana, carga o crea una partida y ten un hogar en juego.
+2. Pulsa **F8** y luego **Host this game**.
+3. El bot entra solo, toma otro hogar y da órdenes cada 8 s.
+
+| Opción | Efecto |
+|---|---|
+| `-HostAuto -Test home` | Bañarse, ducharse, cocinar, comer y dormir, en el hogar del invitado |
+| `-HostAuto -Test cook` | Solo cocinar y comer |
+| `-HostAuto -Test birth` | Un parto de gemelos en el hogar del invitado |
+| `-HostAuto -Test card` | Solo la prueba de conversar y jugar una carta |
+| `-House same` | El bot vive en tu misma casa |
+| `-HostAuto` | Ambos lados automáticos, con todas las pruebas |
+| `-HostAuto -Test family` | Solo la prueba de crear familia y comprar casa |
+| `-Stop` | Cierra las dos copias |
+
+Con `-HostAuto`, los resultados salen como `TEST … PASS|FAIL` en `testenv\*\BepInEx\LogOutput.log`. Además:
+
+- `node tools\compare.mjs` compara lo que vieron ambos lados.
+- `node tools\player3.mjs` añade un tercer jugador sin abrir otra copia del juego.
+
+## Publicar
+
+`powershell -ExecutionPolicy Bypass -File tools\release.ps1` crea `dist\ParalivesOnline-<versión>.zip`. Instrucciones para jugadores: [docs/INSTALL.txt](docs/INSTALL.txt).
+
+Las copias usan `testenv\`: no tocan tus partidas ni la instalación de Steam. Necesitan unos 15 GB de RAM libres entre las dos.
+
+## Estructura
+
+| Archivo | Función |
+|---|---|
+| `src/Session.cs` | Host, unión, envío del mundo, instantáneas |
+| `src/Replication.cs` | Estado de cada personaje |
+| `src/Patches.cs` | Cambios en el juego |
+| `src/DataSync.cs`, `ItemSync.cs`, `LotSync.cs`, `NewArrivals.cs` | Datos, objetos, construcción y personajes nuevos |
+| `src/Outcomes.cs`, `HouseholdContext.cs`, `Births.cs` | Efectos, cartas, nacimientos y contexto de cada hogar |
+| `src/Net.cs`, `Steam.cs` | Red local y Steam |
+| `src/Panel.cs` | Panel F8 |
+| `src/TestDriver.cs`, `SelfTest.cs`, `HomeTest.cs` | Bot y pruebas |
+| `reference/` | Juego descompilado, solo local, nunca publicar |
