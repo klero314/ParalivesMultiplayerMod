@@ -21,6 +21,8 @@ namespace ParalivesOnline
             Report("fields-roundtrip", Fields.Join(Fields.Split(json)) == json);
             var data = new OutcomeData { CharacterGUID = ulong.MaxValue, ItemInstanceID = -1, Interaction = new AssetCharacterDataInteraction { GUID = 7 } };
             var back = Wire.From<OutcomeData>(Wire.Unpack(Wire.Pack(Wire.To(data))));
+            Report("beta-same", BetaReport.Same("{\"Value\":5.12,\"N\":3}", "{\"Value\":5.9,\"N\":3}") && !BetaReport.Same("{\"N\":3}", "{\"N\":4}") && !BetaReport.Same("5.1", "9.2")
+                                && BetaReport.Same("chair 1=0.5@1.00 -2.00 3.00", "chair 1=0.9@1.05 -2.00 3.00") && !BetaReport.Same("chair@1.00 -2.00 3.00", "chair@1.20 -2.00 3.00"));
             Report("wire-roundtrip", back.CharacterGUID == ulong.MaxValue && back.ItemInstanceID == -1 && back.Interaction.GUID == 7);
         }
 
@@ -73,6 +75,7 @@ namespace ParalivesOnline
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "family") { Playing = false; yield return NewFamily(); Plugin.Log.LogInfo("TESTS DONE"); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") is "home" or "cook" or "birth") { yield return HomeTest.Client(); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "card") { yield return Card(); Plugin.Log.LogInfo("TESTS DONE"); yield break; }
+            if (Environment.GetEnvironmentVariable("PMP_TEST") == "beta") { yield return Faults(); yield break; }
             Report("no-spontaneous-edits", DataSync.Edits == 0, "edits=" + DataSync.Edits);
 
             int money = Home.Money;
@@ -116,6 +119,23 @@ namespace ParalivesOnline
             Playing = false;
             yield return NewFamily();
             Plugin.Log.LogInfo("TESTS DONE");
+        }
+
+        // Breaks things on purpose. tools/report.mjs, run on the host's folder, must show every one of them.
+        private static IEnumerator Faults()
+        {
+            for (int i = 0; i < 5; i++) { Debug.LogException(new InvalidOperationException("provoked fault " + i)); yield return null; }
+            var who = CharacterManager.Instance.GetCharacterByGUID(Home.Characters.Last()).Data;
+            who.LastGrowthSpurtHad += 500;
+            var lot = HouseholdManager.Instance.CurrentPlayerHouseholdLots.First(ItemSync.IsReal);
+            var item = lot.LotItems.First(i => ItemSync.Travels(i) && i.ItemsOnThis.Count == 0);
+            Plugin.Log.LogInfo($"provoked: growth spurt of {who.FullName}, item {item.InstanceID} {item.name} gone");
+            ItemSync.Remove(lot.GUID, item.InstanceID);
+            BetaReport.Note("provoked note ñ");
+            yield return new WaitForSecondsRealtime(75);
+            Plugin.Log.LogInfo("TESTS DONE");
+            yield return new WaitForSecondsRealtime(4);
+            Session.Instance.Leave();
         }
 
         // Talks to a relative until the bar fills up, then plays the first card on offer.

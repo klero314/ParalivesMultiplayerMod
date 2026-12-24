@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace ParalivesOnline
 {
-    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth }
+    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report }
 
     public interface IPipe
     {
@@ -53,7 +53,9 @@ namespace ParalivesOnline
 
         public int Backlog => _pipe.Backlog;
 
-        public void Send(Msg type, byte[] body) { if (_closed == 0) _pipe.Send((byte)type, body); }
+        public static long BytesSent;
+
+        public void Send(Msg type, byte[] body) { if (_closed != 0) return; BytesSent += body.Length; _pipe.Send((byte)type, body); }
 
         public void Send(Msg type, Action<BinaryWriter> write)
         {

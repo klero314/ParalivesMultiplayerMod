@@ -15,10 +15,10 @@ namespace ParalivesOnline
     // resulting state and let the game's own view systems draw it. Clients only send orders.
     public class Session : MonoBehaviour
     {
-        public const int Protocol = 3;
+        public const int Protocol = 4;
         public const int MaxPlayers = 4;
         private const float SnapshotInterval = 0.1f;
-        private static readonly string GameBuild = typeof(AssetCharacter).Module.ModuleVersionId.ToString();   // Application.version barely changes between patches
+        public static readonly string GameBuild = typeof(AssetCharacter).Module.ModuleVersionId.ToString();   // Application.version barely changes between patches
 
         public static Session Instance;
         public static bool IsHost, IsClient;
@@ -34,6 +34,7 @@ namespace ParalivesOnline
         private float _nextSnapshot;
         private List<ParaSystemBase> _allSystems;
         private readonly Dictionary<ulong, Replica> _replicas = new Dictionary<ulong, Replica>();
+        public IReadOnlyDictionary<ulong, Replica> Replicas => _replicas;
 
         // Everything that decides or mutates world state. View systems are not listed, so they keep running.
         private static readonly HashSet<string> HostOnlySystems = new HashSet<string>
@@ -142,6 +143,7 @@ namespace ParalivesOnline
                         ItemSkinGUID = o.Skin,
                         LotGUID = o.Lot,
                     }));
+                    BetaReport.Ordered(orderGuid, o.Interaction, o.Characters, peer);
                     Plugin.Log.LogInfo($"order {o.Interaction} for {o.Characters[0]}");
                     break;
 
@@ -171,6 +173,8 @@ namespace ParalivesOnline
                     HouseholdContext.Run(peer, () => InteractionManager.Instance.InjectInteraction(CharacterManager.Instance.GetCharacterByGUID(who), inject, other, false, false, injectSkin, injectLot));
                     break;
 
+                case Msg.Report: BetaReport.Receive(peer, r); break;
+
                 case Msg.Speed:
                     int speed = r.ReadInt32();
                     if (speed < 0 || speed >= Settings.Get<Timing>().TimeSpeeds.Length) return;
@@ -179,9 +183,10 @@ namespace ParalivesOnline
                     break;
 
                 case Msg.Cancel:
-                    ulong character = r.ReadUInt64();
-                    if (peer.Ready && Owns(peer, character))
-                        InteractionManager.Instance.CancelInteractionFromQueue(character, r.ReadUInt64(), r.ReadUInt64(), r.ReadBoolean(), false);
+                    ulong character = r.ReadUInt64(), cancelled = r.ReadUInt64();
+                    if (!peer.Ready || !Owns(peer, character)) return;
+                    BetaReport.CancelledByPlayer(cancelled);
+                    InteractionManager.Instance.CancelInteractionFromQueue(character, cancelled, r.ReadUInt64(), r.ReadBoolean(), false);
                     break;
             }
         }
@@ -379,6 +384,7 @@ namespace ParalivesOnline
                 case Msg.Notify: NotificationManager.Instance.ShowNotification(Wire.From<NotificationData>(r.ReadString()), false); break;
                 case Msg.Outcome: Outcomes.Receive(null, r); break;
                 case Msg.Birth: Births.Receive(r); break;
+                case Msg.Check: BetaReport.Compare(r); break;
             }
         }
 
@@ -389,6 +395,7 @@ namespace ParalivesOnline
         private void ApplySnapshot(byte[] body)
         {
             if (!IsClient) return;
+            BetaReport.SnapshotArrived();
             using var r = new BinaryReader(new MemoryStream(body));
             double minutes = r.ReadDouble();
             if (Math.Abs(minutes - ParaTime.TotalMinutes) > 0.5) ParaTime.TotalMinutes = minutes;
@@ -439,7 +446,7 @@ namespace ParalivesOnline
                 {
                     while (peer.Inbox.TryDequeue(out var m))
                     {
-                        if (m.type == Msg.Dropped) { Peers.Remove(peer); RefreshOwners(); Plugin.Log.LogInfo(peer.Name + " left"); break; }
+                        if (m.type == Msg.Dropped) { Peers.Remove(peer); RefreshOwners(); Plugin.Log.LogInfo($"the player of household {peer.Household} left"); break; }
                         try { HandleFromClient(peer, m.type, m.body); }
                         catch (Exception e) { Plugin.Log.LogError(e); peer.Close(); }
                     }

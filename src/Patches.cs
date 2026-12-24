@@ -130,6 +130,12 @@ namespace ParalivesOnline
         }
     }
 
+    [HarmonyPatch(typeof(HybridPlayer), "IsCursorInsideInputField")]
+    internal static class TypingPatch
+    {
+        private static void Postfix(ref bool __result) => __result |= Panel.Typing;
+    }
+
     // One player's open window must not freeze everybody.
     [HarmonyPatch(typeof(UIManager), nameof(UIManager.HasWindowForcingTimePause))]
     internal static class WindowPausePatch

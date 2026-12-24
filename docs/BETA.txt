@@ -1,0 +1,30 @@
+PARALIVES ONLINE - BETA BUILD (English below)
+
+ESPAÑOL
+Esta versión de prueba graba cada partida en línea para encontrar fallos.
+
+Qué se graba: errores, rendimiento, modelo de CPU y gráfica, RAM y versión de Windows, las órdenes que das a tus personajes,
+los datos de los personajes que se ven distintos en los dos PC (pueden incluir los nombres y textos que les pongas),
+y las notas con foto que mandes tú.
+Qué no se graba: tu nombre de Windows, tu nombre de Steam, tu voz, ni nada de fuera del juego.
+
+A dónde va: nada se sube a internet. El registro del invitado se envía al PC del anfitrión por la conexión de la partida.
+Si no quieres enviarlo, quita la marca «Al unirme, enviar mi registro al anfitrión» en el panel F8 antes de entrar.
+
+Durante la partida: si algo va mal o se puede mejorar, pulsa F8, escríbelo y pulsa «Enviar nota con una foto».
+Al terminar: el anfitrión abre el panel F8 en el menú, pulsa «Abrir la carpeta de informes» y comparte la carpeta más reciente
+con quien lleve la beta. Puedes borrar esas carpetas cuando quieras.
+
+ENGLISH
+This test version records every online session to find bugs.
+
+Recorded: errors, performance, CPU and graphics card model, RAM and Windows version, the orders you give to your characters,
+character data that differs between the two PCs (it may include names and texts you gave them), and the notes with a picture that you send.
+Not recorded: your Windows name, your Steam name, your voice, or anything outside the game.
+
+Where it goes: nothing is uploaded. A guest's record is sent to the host's PC through the game connection.
+If you do not want that, untick "When I join, send my record to the host" in the F8 panel before joining.
+
+While playing: if something is wrong or could be better, press F8, write it and click "Send note with a picture".
+Afterwards: the host opens the F8 panel in the main menu, clicks "Open the reports folder" and shares the latest folder
+with whoever runs the beta. You can delete those folders at any time.

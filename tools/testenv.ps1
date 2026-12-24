@@ -14,7 +14,7 @@ foreach ($f in Get-ChildItem "$root\testenv\*\pid.txt" -ErrorAction SilentlyCont
 }
 if ($Stop) { return }
 Start-Sleep 1
-dotnet build "$root\src\ParalivesOnline.csproj" -c Release -v q --nologo "-p:GameDir=$Game"
+dotnet build "$root\src\ParalivesOnline.csproj" -c Release -v q --nologo -p:Beta=true "-p:GameDir=$Game"
 if ($LASTEXITCODE) { throw 'build failed' }
 foreach ($r in $Roles) {
     $p = "$root\testenv\$r"

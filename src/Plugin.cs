@@ -6,9 +6,10 @@ using UnityEngine;
 
 namespace ParalivesOnline
 {
-    [BepInPlugin("paralives.online", "Paralives Online", "0.1.0")]
+    [BepInPlugin("paralives.online", "Paralives Online", Version)]
     public class Plugin : BaseUnityPlugin
     {
+        public const string Version = "0.2.0";
         internal static ManualLogSource Log;
         public static bool Testing => DataPathPatch.Override != null && TestDriver.Mode != null;
 
@@ -19,6 +20,7 @@ namespace ParalivesOnline
             new Harmony("paralives.online").PatchAll();
             gameObject.AddComponent<Session>();
             gameObject.AddComponent<Panel>();
+            if (BetaReport.On) gameObject.AddComponent<BetaReport>();
             if (TestDriver.Mode != null) gameObject.AddComponent<TestDriver>();
             Log.LogInfo($"boot unity={Application.unityVersion} data={Application.persistentDataPath}");
         }

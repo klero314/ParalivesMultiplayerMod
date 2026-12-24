@@ -15,8 +15,8 @@ namespace ParalivesOnline
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.F8) { _open = !_open; Event.current.Use(); }
             var s = Session.Instance;
             if (Steam.PendingInvite != 0 || s.Status == "choose") _open = true;
-            if (!_open) return;
-            GUILayout.BeginArea(new Rect(20, 20, 320, 400), GUI.skin.box);
+            if (!_open) { Typing = false; return; }
+            GUILayout.BeginArea(new Rect(20, 20, 320, BetaReport.On ? 460 : 400), GUI.skin.box);
             GUILayout.Label("Paralives Online   " + T(s.Status));
             bool loaded = SavedGameManager.Instance != null && SavedGameManager.Instance.IsGameLoaded;
             if (s.Status == "choose") Choose(s);
@@ -33,6 +33,7 @@ namespace ParalivesOnline
                     }
                     if (Steam.Hosting && GUILayout.Button(T("Invite friends (Steam)"))) Steam.Invite();
                 }
+                if (BetaReport.On) Beta();
                 if (GUILayout.Button(T("Leave"))) s.Leave();
             }
             else
@@ -50,9 +51,30 @@ namespace ParalivesOnline
                 if (GUILayout.Button(T("Join: my own household"))) Try(() => s.Join(_address, Port, false));
                 if (GUILayout.Button(T("Join: live with the host"))) Try(() => s.Join(_address, Port, true));
                 GUI.enabled = true;
+                if (BetaReport.On)
+                {
+                    GUILayout.Label(T("Beta: errors, performance and what characters do are recorded while you play online."));
+                    BetaReport.Share = GUILayout.Toggle(BetaReport.Share, T("When I join, send my record to the host"));
+                    if (GUILayout.Button(T("Open the reports folder"))) { System.IO.Directory.CreateDirectory(BetaReport.Folder); Application.OpenURL("file:///" + BetaReport.Folder); }
+                }
             }
             GUILayout.Label(_error);
             GUILayout.EndArea();
+        }
+
+        private string _note = "";
+        public static bool Typing;   // the game must not take the letters as shortcuts
+
+        private void Beta()
+        {
+            GUILayout.Label(T("Beta: something wrong or to improve?"));
+            GUI.SetNextControlName("note");
+            _note = GUILayout.TextField(_note, 300);
+            Typing = GUI.GetNameOfFocusedControl() == "note";
+            if (!GUILayout.Button(T("Send note with a picture"))) return;
+            BetaReport.Note(_note);
+            _note = "";
+            Typing = _open = false;
         }
 
         private Vector2 _scroll;
@@ -74,6 +96,11 @@ namespace ParalivesOnline
 
         private static readonly System.Collections.Generic.Dictionary<string, string> Spanish = new System.Collections.Generic.Dictionary<string, string>
         {
+            ["Beta: errors, performance and what characters do are recorded while you play online."] = "Beta: mientras juegas en línea se registran errores, rendimiento y lo que hacen los personajes.",
+            ["When I join, send my record to the host"] = "Al unirme, enviar mi registro al anfitrión",
+            ["Open the reports folder"] = "Abrir la carpeta de informes",
+            ["Beta: something wrong or to improve?"] = "Beta: ¿algo va mal o se puede mejorar?",
+            ["Send note with a picture"] = "Enviar nota con una foto",
             ["Kick"] = "Expulsar",
             ["joining"] = "entrando",
             ["Invite friends (Steam)"] = "Invitar amigos (Steam)",

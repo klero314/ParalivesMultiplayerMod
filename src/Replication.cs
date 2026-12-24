@@ -74,6 +74,22 @@ namespace ParalivesOnline
             if (queue != null) ApplyQueue(d, _wire = JsonUtility.FromJson<QueueWire>(queue));
         }
 
+        // What is drawn here that is not what the host sent. Null if nothing.
+        public string Wrong(AssetCharacterData d)
+        {
+            float off = (d.Position - _position).magnitude;
+            if (off > 1.5f) return $"{off:F0} m away";
+            if (_wire == null) return null;
+            for (int i = 0; i < _wire.Queue.Count; i++)
+            {
+                if (_wire.Leaf[i] == 0 || _wire.Queue[i].State != AssetCharacterDataInteractionState.Running) continue;
+                var mine = d.CurrentInteractionsInQueue.Find(x => x.GUID == _wire.Queue[i].GUID);
+                ulong clip = mine?.AnimationContainerPlayingData?.HierarchyCursorLeaf() ?? 0;
+                if (clip != _wire.Leaf[i]) return $"clip {clip} instead of {_wire.Leaf[i]} in interaction {_wire.Queue[i].InteractionSettingGUID}";
+            }
+            return null;
+        }
+
         private static void ApplyQueue(AssetCharacterData d, QueueWire wire)
         {
             var old = d.CurrentInteractionsInQueue;
