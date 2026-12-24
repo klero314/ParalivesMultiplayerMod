@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace ParalivesOnline
 {
-    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report, Pick, Picked }
+    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report, Pick, Picked, View }
 
     public interface IPipe
     {
@@ -31,6 +31,7 @@ namespace ParalivesOnline
         // Host side bookkeeping, main thread only.
         public ulong Household;
         public bool Ready;
+        public UnityEngine.Vector3? View;   // where this player is looking, null in the town map
         public int StoryDay, MailDay;
         public System.Action<List<ulong>> Picking;   // waiting for this player to choose characters
         public List<ulong> Selected = new List<ulong>();

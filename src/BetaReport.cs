@@ -122,6 +122,10 @@ namespace ParalivesOnline
             }
         }
 
+        // What happened in the last two frames, written down when the picture stops.
+        private readonly List<string> _now = new List<string>(), _before = new List<string>();
+        public static void Did(string what) { if (On && _me?._live == true && _me._now.Count < 40) _me._now.Add(what); }
+
         // ---------- errors ----------
 
         private class Repeat { public int Id, Count, Written = 1; }
@@ -168,6 +172,8 @@ namespace ParalivesOnline
             _frames++;
             _worst = Mathf.Max(_worst, dt);
             if (dt > 0.1f) _hitches++;
+            if (dt > 0.1f && SavedGameManager.Instance.IsGameLoaded) Write("hitch", new { ms = Mathf.RoundToInt(dt * 1000), after = string.Join(", ", _before.Concat(_now)) });
+            _before.Clear(); _before.AddRange(_now); _now.Clear();
             if (now < _nextPerf) return;
             if (_nextPerf > 0 && SavedGameManager.Instance.IsGameLoaded)
                 Write("perf", new
@@ -235,8 +241,13 @@ namespace ParalivesOnline
             foreach (var (guid, replica) in Session.Instance.Replicas)
             {
                 var c = CharacterManager.Instance.GetCharacterByGUID(guid);
-                string wrong = c != null && c.IsVisualLoaded ? replica.Wrong(c.Data) : null;
-                if (wrong == null) { _looks.Remove(guid); continue; }
+                string wrong = c != null ? replica.Wrong(c) : null;
+                if (wrong == null)
+                {
+                    if (_looks.TryGetValue(guid, out var past) && past.written) Write("looked", new { character = guid.ToString(), seconds = Round(Time.realtimeSinceStartup - past.since) });
+                    _looks.Remove(guid);
+                    continue;
+                }
                 if (!_looks.TryGetValue(guid, out var seen)) { _looks[guid] = (Time.realtimeSinceStartup, false); continue; }
                 if (seen.written || Time.realtimeSinceStartup - seen.since < 4) continue;
                 _looks[guid] = (seen.since, true);

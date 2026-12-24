@@ -15,7 +15,7 @@ namespace ParalivesOnline
     // resulting state and let the game's own view systems draw it. Clients only send orders.
     public class Session : MonoBehaviour
     {
-        public const int Protocol = 4;
+        public const int Protocol = 5;
         public const int MaxPlayers = 4;
         private const float SnapshotInterval = 0.1f;
         public static readonly string GameBuild = typeof(AssetCharacter).Module.ModuleVersionId.ToString();   // Application.version barely changes between patches
@@ -175,6 +175,7 @@ namespace ParalivesOnline
 
                 case Msg.Picked: Pickers.Answer(peer, r); break;
                 case Msg.Report: BetaReport.Receive(peer, r); break;
+                case Msg.View: { bool looking = r.ReadBoolean(); var at = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); peer.View = looking ? at : (Vector3?)null; } break;
 
                 case Msg.Speed:
                     int speed = r.ReadInt32();
@@ -259,6 +260,7 @@ namespace ParalivesOnline
                         ulong guid = characters[i].GUID;
                         w.Write(guid);
                         CharacterState.WriteTransform(w, characters[i].Data);
+                        w.Write(characters[i].IsVisualLoaded);
                         bool changed = !peer.SentQueues.TryGetValue(guid, out var last) || last != queues[i];
                         w.Write(changed);
                         if (changed) { w.Write(queues[i]); peer.SentQueues[guid] = queues[i]; }
@@ -318,7 +320,7 @@ namespace ParalivesOnline
 
             ulong hostHousehold = HouseholdManager.Instance.CurrentHouseholdGUID;
             if (SameHousehold) PlayAs(hostHousehold);
-            else if (Plugin.Testing) PlayAs(PickHousehold(hostHousehold)?.GUID ?? hostHousehold);
+            else if (Plugin.Testing) PlayAs(ulong.TryParse(Environment.GetEnvironmentVariable("PMP_PLAY"), out ulong wanted) ? wanted : PickHousehold(hostHousehold)?.GUID ?? hostHousehold);
             else Status = "choose";   // the panel offers the households and the character creator
         }
 
@@ -482,8 +484,10 @@ namespace ParalivesOnline
                 {
                     if (m.type != Msg.Dropped)
                     {
+                        var clock = System.Diagnostics.Stopwatch.StartNew();
                         try { HandleFromHost(m.type, m.body); }
                         catch (Exception e) { Plugin.Log.LogError($"{m.type}: {e}"); }   // one bad update must not end the session
+                        if (m.type != Msg.Snapshot || clock.ElapsedMilliseconds > 20) BetaReport.Did($"{(m.type == Msg.Data ? "Data " + (Kind)m.body[0] : m.type.ToString())} {clock.ElapsedMilliseconds} ms");
                     }
                     else
                     {

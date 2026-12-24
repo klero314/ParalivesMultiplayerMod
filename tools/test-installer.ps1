@@ -22,8 +22,10 @@ $vdf = "`"libraryfolders`"`n{`n`t`"0`"`n`t{`n`t`t`"path`"`t`t`"C:\\nothing here`
 $code = Invoke-Setup
 Test-That 'finds the game in a second Steam library' ($code -eq 0 -and (Test-Path "$lib\$mod"))
 Test-That 'brings BepInEx' ((Test-Path "$lib\$core") -and (Test-Path "$lib\winhttp.dll") -and (Test-Path "$lib\doorstop_config.ini"))
+$good = (Get-FileHash "$lib\$mod").Hash
+Set-Content "$lib\$mod" 'an older version'; Set-Content "$lib\BepInEx\plugins\ParalivesOnline.dll" 'copied by hand'
 $code = Invoke-Setup
-Test-That 'installs again over itself' ($code -eq 0 -and (Test-Path "$lib\$mod"))
+Test-That 'replaces an earlier version' ($code -eq 0 -and (Get-FileHash "$lib\$mod").Hash -eq $good -and -not (Test-Path "$lib\BepInEx\plugins\ParalivesOnline.dll"))
 Invoke-Uninstall $lib
 Test-That 'uninstalling leaves the folder as it was' (((Get-ChildItem $lib -Recurse -Force).Name -join ',') -eq 'Paralives.exe')
 

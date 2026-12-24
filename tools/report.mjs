@@ -47,8 +47,16 @@ for (const [k, l] of Object.entries(groups).sort((a, b) => b[1].length - a[1].le
   console.log(`${l.length}x ${k}  from ${at(e.t)} [${e.f}] ${e.d.key}\n    host : ${e.d.host}\n    guest: ${e.d.guest}`);
 }
 
+title(`Times the picture stopped for over 0.1 s: ${of('hitch').length}`);
+const causes = {};
+for (const e of of('hitch')) for (const c of new Set(e.d.after ? e.d.after.split(', ').map(x => x.replace(/\d+ ms$/, '').replace(/\d{6,}/g, '').trim()) : ['nothing from the mod'])) { const s = causes[`${e.f}: ${c}`] ??= { times: 0, worstMs: 0 }; s.times++; s.worstMs = Math.max(s.worstMs, e.d.ms); }
+console.table(Object.fromEntries(Object.entries(causes).sort((a, b) => b[1].times - a[1].times).slice(0, 15)));
+
 title(`Characters drawn wrong for over 4 s: ${of('look').length}`);
-for (const e of of('look').slice(0, 30)) console.log(`${at(e.t)} [${e.f}] ${e.d.character} ${e.d.wrong}`);
+for (const e of of('look').slice(0, 30)) {
+  const end = events.find(x => x.k === 'looked' && x.f === e.f && x.d.character === e.d.character && x.t >= e.t);
+  console.log(`${at(e.t)} [${e.f}] ${e.d.character} ${e.d.wrong}, ${end ? `for ${end.d.seconds} s` : 'until the end'}`);
+}
 
 title('Orders');
 const orders = {};

@@ -234,6 +234,18 @@ namespace ParalivesOnline
             if (target == null) return;
             bool mine = Mine().Contains((kind, guid));
             if (kind == Kind.Visual && mine && PlayerManager.Instance.Players[0].State == GameStates.CharacterCreator) return;
+            if (kind == Kind.Visual)
+            {
+                // Rebuilding a character stops the picture for about 0.2 s, and the first round describes everybody, changed or not.
+                var now = Read(kind, guid);
+                foreach (string same in fields.Keys.Where(f => now.TryGetValue(f, out string value) && value == fields[f]).ToList()) fields.Remove(same);
+                if (fields.Keys.All(f => f == "CharacterHeight" || f == "HasComputedCharacterHeightOnce"))   // measured from the model, does not change it
+                {
+                    JsonUtility.FromJsonOverwrite(Fields.Join(fields), target);
+                    return;
+                }
+            }
+            if (kind == Kind.Visual && CharacterManager.Instance.GetCharacterByGUID(guid).IsVisualLoaded) BetaReport.Did("redraw " + guid + " " + string.Join(" ", fields.Keys));
             if (mine) SendEdits(kind, guid);   // before the local change is overwritten
             Overwrite(kind, guid, target, fields);
             if (mine) Base[(kind, guid)] = Editable(kind, guid);

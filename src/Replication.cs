@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Setting;
 using UnityEngine;
 
@@ -50,17 +51,27 @@ namespace ParalivesOnline
         private Vector3 _position;
         private Quaternion _rotation = Quaternion.identity;
         private bool _placed;
+        private float _readAt;
+
+        public bool Loaded { get; private set; }   // the host has a model for it, so it really walks
+        public Vector3 Position => _position;
+        public float Speed { get; private set; }
         private QueueWire _wire;
         private string _waiting;   // the host sends the queue only when it changes: keep it until a newborn arrives
 
         public void Read(BinaryReader r, AssetCharacter character)
         {
+            var before = _position;
             _position = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            float step = (_position - before).magnitude, time = Mathf.Max(0.02f, Time.unscaledTime - _readAt);
+            Speed = step > 5f ? 0 : Mathf.Lerp(Speed, step / time, 0.3f);
+            _readAt = Time.unscaledTime;
             _rotation = new Quaternion(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             ulong posture = r.ReadUInt64();
             ulong rabbitHole = r.ReadUInt64();
             var destination = (TownAutonomyDestinationState)r.ReadInt32();
             ulong targetLot = r.ReadUInt64();
+            Loaded = r.ReadBoolean();
             string queue = r.ReadBoolean() ? r.ReadString() : null;
             if (character == null) { _waiting = queue ?? _waiting; return; }   // born after we joined
             queue ??= _waiting;
@@ -74,9 +85,18 @@ namespace ParalivesOnline
             if (queue != null) ApplyQueue(d, _wire = JsonUtility.FromJson<QueueWire>(queue));
         }
 
+        // Moves without playing any animation.
+        public bool Slides => Speed > 0.4f && _wire != null && _wire.CarriedBy == 0 && _wire.Leaf.All(l => l == 0);
+
+        public string Describe() => $"loaded {Loaded} " + (_wire == null ? "no queue" : string.Join(",", _wire.Queue.Select((q, i) => $"{Settings.Get<Interactions>().GetInteractionByGUID(q.InteractionSettingGUID)?.DisplayName} {q.State} leaf {_wire.Leaf[i] != 0} walking {q.IsLocomotionRunning}")));
+
         // What is drawn here that is not what the host sent. Null if nothing.
-        public string Wrong(AssetCharacterData d)
+        public string Wrong(AssetCharacter c)
         {
+            var d = c.Data;
+            if (Loaded && Presence.IsPlayers(c.GUID) && Presence.NotDrawn(c) is string why) return "player not seen: " + why;
+            if (!c.IsVisualLoaded) return null;
+            if (Slides) return "slides without animation";
             float off = (d.Position - _position).magnitude;
             if (off > 1.5f) return $"{off:F0} m away";
             if (_wire == null) return null;

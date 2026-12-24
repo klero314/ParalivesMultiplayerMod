@@ -71,6 +71,7 @@ namespace ParalivesOnline
             yield return Choose("invite", new Outcome { Type = OutcomeType.OpenNPCPickerAndInjectTownAutonomyRuleTargettingOwnLot, TownAutonomyRule = Visit.GUID }, me, friend);
 
             var before = home.Data.Characters.ToList();
+            Plugin.Log.LogInfo($"adopter carries {me.Data.CarryingCharacterGUID}");   // with a baby in the arms the game refuses
             yield return Choose("adopt", new Outcome { Type = OutcomeType.AdoptABabyAndPickItUp }, me, friend);
             var naming = UI.Get<UIBabyIsBorn>(0);
             for (int i = 0; i < 40 && !naming.IsVisible; i++) yield return new WaitForSecondsRealtime(0.5f);

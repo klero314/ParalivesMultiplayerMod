@@ -59,6 +59,10 @@ es.Play=Jugar a Paralives ahora
 en.Done=Paralives Online is installed.%n%nEverybody who plays together needs this same version.%n%nIn the game, press F8 to host a game or join one.
 es.Done=Paralives Online está instalado.%n%nTodos los que jueguen juntos necesitan esta misma versión.%n%nDentro del juego, pulsa F8 para crear una partida o unirte a una.
 
+[InstallDelete]
+; an earlier version copied by hand to the wrong place would load as well
+Type: files; Name: "{app}\BepInEx\plugins\ParalivesOnline.dll"
+
 [Files]
 ; BepInEx is left in place on uninstall unless nothing else uses it (see CurUninstallStepChanged)
 Source: "{#BepInEx}\*"; DestDir: "{app}"; Excludes: "changelog.txt"; Flags: recursesubdirs ignoreversion uninsneveruninstall; Check: NeedLoader
