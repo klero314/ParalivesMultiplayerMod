@@ -1,3 +1,5 @@
+The icon and pictures use Paralives art, which belongs to the makers of Paralives. This unofficial mod is not affiliated with them.
+
 This installer includes BepInEx 5.4.23.5, unmodified, from https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5
 It contains Unity Doorstop (https://github.com/NeighTools/UnityDoorstop), HarmonyX (https://github.com/BepInEx/HarmonyX),
 MonoMod (https://github.com/MonoMod/MonoMod) and Mono.Cecil (https://github.com/jbevain/cecil), under their own licenses.

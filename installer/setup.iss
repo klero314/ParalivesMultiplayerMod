@@ -39,6 +39,10 @@ OutputBaseFilename=ParalivesOnline-{#Version}-Setup
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 
+[Messages]
+en.WelcomeLabel2=Play Paralives with your friends, from 2 to 4 players.%n%nThis installs [name/ver] and everything it needs. Close the game before you continue.%n%nUnofficial mod made by fans. It is not affiliated with the makers of Paralives, who own the game's art.
+es.WelcomeLabel2=Juega a Paralives con tus amigos, de 2 a 4 jugadores.%n%nSe instalará [name/ver] con todo lo que necesita. Cierra el juego antes de continuar.%n%nMod no oficial hecho por fans. No está afiliado a los creadores de Paralives, dueños del arte del juego.
+
 [CustomMessages]
 en.Found=The game was found automatically. Click Next to continue.
 es.Found=Se ha encontrado el juego automáticamente. Pulsa Siguiente para continuar.
