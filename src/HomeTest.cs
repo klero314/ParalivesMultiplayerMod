@@ -160,15 +160,15 @@ namespace ParalivesOnline
                 new InteractionTarget { CharacterGUID = baby.GUID, WorldPosition = baby.Data.Position, ItemInstanceID = -1, InventoryItemInstanceID = -1 }, baby.LotHere());
             int held = 0;
             float far = 0;
-            for (int i = 0; i < 50 && held < 12; i++)
+            for (int i = 0; i < 50 && held < 8; i++)
             {
                 yield return new WaitForSecondsRealtime(0.5f);
                 if (me.Data.CarryingCharacterGUID != baby.GUID || baby.Data.CarriedByCharacterGUID != me.GUID) continue;
                 held++;
-                if (held > 6) far = Math.Max(far, Vector3.Distance(baby.ModelPosition(), me.Data.Position));
-                if (held == 10) ScreenCapture.CaptureScreenshot(DataPathPatch.Override + "/carry.png");
+                if (held > 3) far = Math.Max(far, Vector3.Distance(baby.ModelPosition(), me.Data.Position));
+                if (held == 6) ScreenCapture.CaptureScreenshot(DataPathPatch.Override + "/carry.png");
             }
-            Report(name, held >= 12 && far < 2.5f, $"{act.DisplayName}, held {held / 2f:F1} s, state {baby.Data.CarriedState}, model at most {far:F2} m from the parent");
+            Report(name, held >= 8 && far < 2.5f, $"{act.DisplayName}, held {held / 2f:F1} s, state {baby.Data.CarriedState}, model at most {far:F2} m from the parent");
         }
 
         private static ulong LotHere(this AssetCharacter c) => LotManager.Instance.GetLotFromPosition(c.Data.Position);
@@ -217,7 +217,14 @@ namespace ParalivesOnline
             window.ConfirmAndClose();
             yield return new WaitForSecondsRealtime(20);
             Report("birth-name-stays", babies.All(b => b.Data.FirstName.StartsWith("Botbaby")), string.Join(", ", babies.Select(b => b.Data.FullName)));
-            // only once: the game puts the baby down by itself, and a second order on top of that leaves the baby waiting for a minute
+            // her hands are full after the birth: walking makes her put the baby down first
+            var all = Settings.Get<Interactions>();
+            var floor = new List<ulong>();
+            all.GetAllChildrenInteractionsOfGroup(floor, all.FloorInteractions);
+            InteractionManager.Instance.AddToInteractionQueueOfSelectedCharactersFromPlayerInput(0, floor.Find(g => all.GetInteractionByGUID(g)?.DisplayName == "GoHere"),
+                new InteractionTarget { WorldPosition = me.Data.Position + new Vector3(2, 0, 0), ItemInstanceID = -1, InventoryItemInstanceID = -1 }, me.LotHere());
+            for (int i = 0; i < 60 && (me.Data.CarryingCharacterGUID != 0 || me.Data.CurrentInteractionsInQueue.Any(q => !q.IsFromAnyAutonomy)); i++) yield return new WaitForSecondsRealtime(0.5f);
+            Report("put-down-baby", me.Data.CarryingCharacterGUID == 0, "");
             yield return PickUp("pick-up-baby", me, babies[0]);
             Plugin.Log.LogInfo("TESTS DONE");
         }

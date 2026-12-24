@@ -277,7 +277,13 @@ namespace ParalivesOnline
                 if (from != null) ProxyCopy.MoveIn(household);
                 Session.KeepLotLoaded(after);
             }
-            else household.Data.OwnedLots.Remove(before);
+            else
+            {
+                household.Data.OwnedLots.Remove(before);
+                // the seller now sees the house closed: nobody of theirs may stay inside
+                var inside = household.Data.Characters.Select(CharacterManager.Instance.GetCharacterByGUID).Where(c => c != null && CharacterManager.Instance.GetLotForCharacter(c) == before).ToList();
+                if (from != null && inside.Count > 0) HouseholdManager.Instance.PlaceCharactersAtFrontLotSegment(inside, before);
+            }
             household.IsSaveDirty = true;
             TownManager.Instance.CurrentTown.LotPerimeters.IsSaveDirty = true;
             Plugin.Log.LogInfo($"{household.Data.GetHouseholdName()} {(bought ? "bought" : "sold")} lot {after}");

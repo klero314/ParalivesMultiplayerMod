@@ -12,6 +12,10 @@ namespace ParalivesOnline
 
         public static void Reset() => Waiting.Clear();
 
+        // Adopting points the camera at the baby just before opening the window.
+        private static ulong _follow;
+        public static void RememberCamera() => _follow = PlayerManager.Instance.HybridPlayer1.Player.CameraCurrentCharacterFollowTarget;
+
         [HarmonyPatch(typeof(UIBabyIsBorn), nameof(UIBabyIsBorn.Show), typeof(List<AssetCharacter>), typeof(AssetCharacter), typeof(ulong))]
         private static class Window
         {
@@ -19,6 +23,7 @@ namespace ParalivesOnline
             {
                 var peer = Session.IsHost ? Session.Instance.OwnerOf(pregnantCharacter.GUID) : null;
                 if (peer == null) return true;
+                PlayerManager.Instance.HybridPlayer1.Player.CameraCurrentCharacterFollowTarget = _follow;
                 foreach (var baby in babies)
                 {
                     // a proper name already, in case the player leaves before choosing one

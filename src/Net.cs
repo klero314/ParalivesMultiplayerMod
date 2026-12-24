@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace ParalivesOnline
 {
-    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report }
+    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report, Pick, Picked }
 
     public interface IPipe
     {
@@ -32,6 +32,7 @@ namespace ParalivesOnline
         public ulong Household;
         public bool Ready;
         public int StoryDay, MailDay;
+        public System.Action<List<ulong>> Picking;   // waiting for this player to choose characters
         public List<ulong> Selected = new List<ulong>();
         public List<AssetLot> Lots = new List<AssetLot>();
         public List<ulong> LotGuids = new List<ulong>();

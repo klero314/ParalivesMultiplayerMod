@@ -19,6 +19,8 @@ Abre dos copias del juego. La ventana **host** es tuya; la **client** la maneja 
 | `-HostAuto -Test home` | Bañarse, ducharse, cocinar, comer y dormir, en el hogar del invitado |
 | `-HostAuto -Test cook` | Solo cocinar y comer |
 | `-HostAuto -Test birth` | Un parto de gemelos en el hogar del invitado |
+| `-HostAuto -Test misc` | Invitar, adoptar y vender la casa, como invitado |
+| `-HostAuto -Test beta` | Provoca fallos para comprobar que el informe de la beta los recoge |
 | `-HostAuto -Test card` | Solo la prueba de conversar y jugar una carta |
 | `-House same` | El bot vive en tu misma casa |
 | `-HostAuto` | Ambos lados automáticos, con todas las pruebas |
@@ -32,7 +34,7 @@ Con `-HostAuto`, los resultados salen como `TEST … PASS|FAIL` en `testenv\*\Be
 
 ## Publicar
 
-`powershell -ExecutionPolicy Bypass -File tools\release.ps1` crea `dist\ParalivesOnline-<versión>.zip`. Instrucciones para jugadores: [docs/INSTALL.txt](docs/INSTALL.txt).
+`powershell -ExecutionPolicy Bypass -File tools\release.ps1` crea `dist\ParalivesOnline-<versión>.zip`. Con `-Beta`, la versión que graba las sesiones; `node tools\report.mjs` resume la última. Instrucciones para jugadores: [docs/INSTALL.txt](docs/INSTALL.txt).
 
 Las copias usan `testenv\`: no tocan tus partidas ni la instalación de Steam. Necesitan unos 15 GB de RAM libres entre las dos.
 
@@ -46,6 +48,8 @@ Las copias usan `testenv\`: no tocan tus partidas ni la instalación de Steam. N
 | `src/DataSync.cs`, `ItemSync.cs`, `LotSync.cs`, `NewArrivals.cs` | Datos, objetos, construcción y personajes nuevos |
 | `src/Outcomes.cs`, `HouseholdContext.cs`, `Births.cs` | Efectos, cartas, nacimientos y contexto de cada hogar |
 | `src/Net.cs`, `Steam.cs` | Red local y Steam |
+| `src/BetaReport.cs` | Grabador de sesiones, solo en la beta |
+| `src/Pickers.cs` | Ventanas de «elige un personaje» |
 | `src/Panel.cs` | Panel F8 |
-| `src/TestDriver.cs`, `SelfTest.cs`, `HomeTest.cs` | Bot y pruebas |
+| `src/TestDriver.cs`, `SelfTest.cs`, `HomeTest.cs`, `MiscTest.cs` | Bot y pruebas |
 | `reference/` | Juego descompilado, solo local, nunca publicar |

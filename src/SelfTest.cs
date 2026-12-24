@@ -75,6 +75,7 @@ namespace ParalivesOnline
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "family") { Playing = false; yield return NewFamily(); Plugin.Log.LogInfo("TESTS DONE"); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") is "home" or "cook" or "birth") { yield return HomeTest.Client(); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "card") { yield return Card(); Plugin.Log.LogInfo("TESTS DONE"); yield break; }
+            if (Environment.GetEnvironmentVariable("PMP_TEST") == "misc") { Playing = false; yield return MiscTest.Client(); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "beta") { yield return Faults(); yield break; }
             Report("no-spontaneous-edits", DataSync.Edits == 0, "edits=" + DataSync.Edits);
 

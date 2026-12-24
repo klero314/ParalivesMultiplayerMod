@@ -49,7 +49,7 @@ El mundo pesa 16,7 MB comprimido y se envía en unos 3 s.
 | **M3 Hogares** | Hecho: crear familia, comprar casa, eventos y dinero por hogar |
 | **M4 Construcción** | Hecho: el solar editado se compara y viaja entero si cambian los muros; los muebles, como diferencias |
 | **M5 Internet** | Escrito: relé de Steam, invitaciones, expulsar, volver a entrar. **Falta probarlo entre dos cuentas de Steam** |
-| **M6 Beta** | Hasta 4 jugadores, copia de seguridad, panel en español e inglés, comprobación de versión. **Falta una beta con personas** |
+| **M6 Beta** | Hasta 4 jugadores, copia de seguridad, panel en español e inglés, comprobación de versión, grabador de sesiones. **Falta una beta con personas** |
 | **M7 Lanzamiento** | Zip listo con `tools\release.ps1`. Falta publicarlo en Nexus Mods y GitHub |
 
 ## Cómo viaja cada cosa
@@ -63,6 +63,17 @@ El mundo pesa 16,7 MB comprimido y se envía en unos 3 s.
 | Familias y personajes nuevos | Su carpeta de la partida, comprimida | `NewArrivals.cs` |
 | Cartas, efectos y ventanas | El host los ejecuta; las ventanas se abren en la pantalla de quien las causó | `Outcomes.cs` |
 | «Hogar actual» único | El host cambia de contexto por cada hogar remoto | `HouseholdContext.cs` |
+
+## Beta: qué se graba y cómo se revisa
+
+Solo en la compilación beta (`-p:Beta=true`, `release.ps1 -Beta`). `BetaReport.cs` guarda cada sesión en `ParalivesOnline reports`, junto a las partidas. Los invitados envían la suya al host cada 3 s, así que la carpeta del host lo tiene todo, aunque el juego se cierre de golpe. No se sube nada a internet.
+
+- Errores y avisos (con cuántas veces se repiten), rendimiento cada 10 s y cierres bruscos de la sesión anterior.
+- Qué fue de cada orden: si empezó, cuánto esperó y cómo acabó.
+- Diferencias entre host e invitado en datos, objetos, posición y animación, si duran tres comprobaciones seguidas (unos 45 s con dos casas).
+- Notas con foto que mandan los jugadores desde F8.
+
+`node tools\report.mjs` resume la última sesión, lo peor primero. No detecta lo que se ve feo pero es igual en los dos lados: para eso están las notas.
 
 ## Riesgos
 
@@ -80,5 +91,4 @@ El mundo pesa 16,7 MB comprimido y se envía en unos 3 s.
 - Si el host cierra, la sesión termina. El mundo queda en su partida.
 - Si dos personas construyen en el mismo solar a la vez, vale lo último que llegue.
 - Algunas casas prediseñadas del juego repiten números de objeto. Una orden sobre uno de ellos puede ir a su gemelo; ocurre también sin el mod.
-- Dos ventanas de «elige un personaje» se siguen abriendo en la pantalla del host aunque las provoque un invitado: elegir al otro progenitor al adoptar y algunas invitaciones desde un objeto.
 - Si se ordena dejar a un bebé en el suelo justo cuando el juego ya lo está haciendo solo, el bebé puede quedarse ocupado cerca de un minuto. Sale del código del juego; no se ha comprobado sin el mod.

@@ -173,6 +173,7 @@ namespace ParalivesOnline
                     HouseholdContext.Run(peer, () => InteractionManager.Instance.InjectInteraction(CharacterManager.Instance.GetCharacterByGUID(who), inject, other, false, false, injectSkin, injectLot));
                     break;
 
+                case Msg.Picked: Pickers.Answer(peer, r); break;
                 case Msg.Report: BetaReport.Receive(peer, r); break;
 
                 case Msg.Speed:
@@ -381,11 +382,20 @@ namespace ParalivesOnline
                 case Msg.Proxy: ProxyCopy.Apply(null, r); break;
                 case Msg.Welcome: Welcome(r.ReadUInt64()); break;
                 case Msg.Package: NewArrivals.Unpack(body, false); NewArrivals.KnownByHost.UnionWith(NewArrivals.Everybody()); break;
-                case Msg.Notify: NotificationManager.Instance.ShowNotification(Wire.From<NotificationData>(r.ReadString()), false); break;
+                case Msg.Notify: StartCoroutine(Notify(Wire.From<NotificationData>(r.ReadString()))); break;
                 case Msg.Outcome: Outcomes.Receive(null, r); break;
                 case Msg.Birth: Births.Receive(r); break;
+                case Msg.Pick: Pickers.Receive(r); break;
                 case Msg.Check: BetaReport.Compare(r); break;
             }
+        }
+
+        // News about a newborn can get here before the baby, and the game cannot show the portrait of somebody unknown.
+        private static IEnumerator Notify(NotificationData news)
+        {
+            bool Known() => news.CharacterGUIDs == null || news.CharacterGUIDs.All(c => c == 0 || CharacterManager.Instance.GetCharacterByGUID(c) != null);
+            for (float end = Time.unscaledTime + 30; !Known() && Time.unscaledTime < end;) yield return null;
+            if (IsClient && Known()) NotificationManager.Instance.ShowNotification(news, false);
         }
 
         public static AssetHousehold PickHousehold(ulong except) => HouseholdManager.Instance.AllHouseholds.FirstOrDefault(h =>
@@ -441,6 +451,7 @@ namespace ParalivesOnline
             Steam.Update();
             if (IsHost)
             {
+                Births.RememberCamera();
                 while (_listener.Pending()) Peers.Add(Peer.OverTcp(_listener.AcceptTcpClient(), true));
                 foreach (var peer in Peers.ToList())
                 {

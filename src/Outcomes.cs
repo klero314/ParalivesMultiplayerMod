@@ -14,18 +14,19 @@ namespace ParalivesOnline
         {
             "EnterCharacterCreatorWithLimitedAccessProcessor", "GenerateOffersUIForAllCompaniesProcessor", "GenerateOffersUIFromCompanyProcessor", "GenerateOffersUIFromCurrentLotProcessor",
             "LaunchStoryboardProcessor", "OpenCharacterOutfitUIProcessor", "OpenCommunityCenterDonationProcessor", "OpenHelpUIAtPageProcessor", "OpenMailboxUIProcessor",
-            "OpenMuseumDonationProcessor", "OpenNPCPickerAndInjectTownAutonomyRuleTargettingOwnLotProcessor", "OpenOccupationOffersUIProcessor", "OpenOfferedRequestsProcessor",
+            "OpenMuseumDonationProcessor", "OpenOccupationOffersUIProcessor", "OpenOfferedRequestsProcessor",
             "OpenSplitHouseholdUIFromTogetherCardProcessor", "PlayStoryboardAssignedToItemProcessor", "SeeItemsInContainerProcessor", "SetBuildModeOverlayProcessor",
             "ShowFloatingTextProcessor", "ZoomToLotProcessor", "CallMessageProcessor",
         };
 
+        private static Peer _from;        // host: the player whose request is being carried out
         public static int Preview;        // client: > 0 while showing a result locally
         public static bool InAnimation;   // client: the animation system replays effects the host already applied
 
         [HarmonyPatch(typeof(OutcomeManager), nameof(OutcomeManager.ProcessOutcome))]
         private static class Process
         {
-            private struct State { public bool Context, Preview; }
+            private struct State { public bool Context, Preview, Host; public Peer Screen; }
 
             private static bool Prefix(Outcome outcome, OutcomeData data, bool returnResults, ref OutcomeResult __result, out State __state)
             {
@@ -36,12 +37,15 @@ namespace ParalivesOnline
                 bool window = OpensWindow.Contains(processor.GetType().Name);
                 if (Session.IsHost)
                 {
-                    var screen = window ? Session.Instance.ScreenFor(data) : null;
-                    if (screen != null)
+                    var screen = _from ?? Session.Instance.ScreenFor(data);
+                    if (window && screen != null)
                     {
                         Send(screen, outcome, data);
                         return false;
                     }
+                    __state.Host = true;
+                    __state.Screen = Pickers.Screen;
+                    Pickers.Screen = screen;
                     __state.Context = HouseholdContext.Enter(Session.Instance.OwnerOf(data.CharacterGUID));
                     return true;
                 }
@@ -58,6 +62,7 @@ namespace ParalivesOnline
 
             private static void Finalizer(State __state)
             {
+                if (__state.Host) Pickers.Screen = __state.Screen;
                 if (__state.Context) HouseholdContext.Exit();
                 if (__state.Preview) EndPreview();
             }
@@ -75,7 +80,9 @@ namespace ParalivesOnline
             if (processor == null) return;
             if (from == null) { processor.Process(outcome, data); return; }   // a window the host asked us to open
             if (data.CharacterGUID != 0 && !Session.Owns(from, data.CharacterGUID)) { Plugin.Log.LogWarning("outcome rejected: not the owner"); return; }
-            HouseholdContext.Run(from, () => OutcomeManager.Instance.ProcessOutcome(outcome, data));
+            _from = from;
+            try { HouseholdContext.Run(from, () => OutcomeManager.Instance.ProcessOutcome(outcome, data)); }
+            finally { _from = null; }
             Plugin.Log.LogInfo($"outcome {outcome.Type} from player");
         }
 
