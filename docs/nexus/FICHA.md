@@ -7,7 +7,7 @@ Qué poner en cada campo al crear la página. Los nombres de los campos pueden v
 | Nombre | Paralives Online - Multiplayer (Beta) |
 | Versión | 0.3.0-beta |
 | Categoría | La más cercana a «Gameplay» o «Utilities» |
-| Autor | Tu apodo, no tu nombre real |
+| Autor | klero314 |
 | Requisitos | BepInEx 5.4.23 (x64, Mono). El instalador ya lo trae; hace falta solo con el .zip |
 
 ## Resumen
@@ -16,7 +16,7 @@ Play Paralives with friends, 2 to 4 players in the same town. Same house or your
 
 ## Descripción
 
-Pega entero `description.bbcode.txt` en el modo BBCode. Antes, cambia `TU-USUARIO/TU-REPOSITORIO` por la dirección real de GitHub.
+Pega entero `description.bbcode.txt` en el modo BBCode. Sus enlaces funcionan cuando el repositorio esté publicado en https://github.com/klero314/ParalivesMultiplayerMod con la rama `main`.
 
 ## Archivos
 
@@ -41,19 +41,23 @@ Pega entero `description.bbcode.txt` en el modo BBCode. Antes, cambia `TU-USUARI
 - Muchas menos pausas para anfitrión e invitado.
 - Todos deben actualizar: las versiones anteriores no pueden conectarse.
 
-## Imágenes que faltan
+## Imágenes
 
-Hazlas con el juego, en una sesión de verdad, sin nombres de Steam a la vista:
+Están en `docs/images`. Súbelas en este orden; la primera es la portada.
 
-1. Dos jugadores juntos en la misma casa (portada).
-2. El panel F8 con la partida abierta.
-3. La pantalla para elegir hogar.
-4. Dos casas de jugadores en el mismo pueblo.
+| Archivo | Texto |
+|---|---|
+| `1-together.jpg` | Two characters at home / Dos personajes en casa |
+| `2-living-room.jpg` | In the living room / En la sala |
+| `3-house.jpg` | The house from above / La casa desde arriba |
+| `4-daily-life.jpg` | One sleeps, the other is in the kitchen / Uno duerme, el otro está en la cocina |
+
+Falta una captura del panel F8 con la partida abierta. El modo cámara lo oculta: usa Win + Impr Pant, sin nombres de Steam a la vista.
 
 ## Antes de pulsar «Publicar»
 
 - [ ] Jugar una sesión con la 0.3.0 entre dos PC.
 - [ ] Leer las reglas de Nexus y las condiciones de Paralives.
 - [ ] Decidir la imagen del instalador, que usa arte de Paralives.
-- [ ] Elegir la licencia del código en GitHub.
+- [x] Licencia del código: MIT.
 - [ ] Marcar los permisos: si otros pueden modificar o resubir el mod.

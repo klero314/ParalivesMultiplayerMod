@@ -4,6 +4,8 @@
 
 Juega a Paralives con tus amigos, de 2 a 4 jugadores en el mismo pueblo. Vivid en la misma casa o cada uno en la suya, con vuestro propio dinero, trabajo, necesidades y relaciones.
 
+![Dos personajes en casa](docs/images/1-together.jpg)
+
 > **Beta abierta.** Puede haber fallos: haz copia de tus partidas. Es un mod no oficial hecho por fans, sin relación con los creadores de Paralives. Necesitas tener el juego.
 
 ## Qué puedes hacer
@@ -13,6 +15,8 @@ Juega a Paralives con tus amigos, de 2 a 4 jugadores en el mismo pueblo. Vivid e
 - Construir y decorar tu casa. Los demás ven los cambios.
 - Tener bebés, adoptar e invitar a vecinos.
 - Invitar a tus amigos por Steam, sin abrir puertos. También funciona en red local.
+
+![La casa vista desde arriba](docs/images/3-house.jpg)
 
 ## Instalar
 
@@ -71,8 +75,12 @@ Un issue es público. Revisa el informe antes de adjuntarlo, porque puede conten
 
 ## Desarrollo
 
-Cómo compilar y probar: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Este repositorio no contiene código ni archivos del juego, salvo el arte de Paralives en las imágenes del instalador.
+Cómo compilar y probar: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Este repositorio no contiene código ni archivos del juego, salvo el arte de Paralives en las imágenes del instalador y las capturas.
 
 ## Créditos
 
 Usa [BepInEx](https://github.com/BepInEx/BepInEx) y [HarmonyX](https://github.com/BepInEx/HarmonyX). Instalador hecho con [Inno Setup](https://jrsoftware.org/isinfo.php). Licencias de terceros: [THIRD-PARTY.txt](installer/THIRD-PARTY.txt). Paralives y su arte pertenecen a sus dueños.
+
+## Licencia
+
+El código del mod tiene [licencia MIT](LICENSE): puedes usarlo, cambiarlo y compartirlo si conservas el aviso. No cubre el arte de Paralives ni las capturas.

@@ -22,7 +22,7 @@ Play Paralives with your friends, from 2 to 4 players in the same town. Live in 
 Every player needs the [b]same version of the mod and of the game[/b], on Windows.
 
 [list=1]
-[*]Download [i]ParalivesOnline-<version>-Setup.exe[/i] from [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/releases]Releases[/url].
+[*]Download [i]ParalivesOnline-<version>-Setup.exe[/i] from [url=https://github.com/klero314/ParalivesMultiplayerMod/releases]Releases[/url].
 [*]Close the game and run it. It finds Paralives and installs BepInEx 5 if you do not have it.
 [/list]
 
@@ -74,21 +74,25 @@ On a local network, the friend types the host's address in the F8 panel (TCP por
 
 The beta records online sessions to find bugs: errors, performance, CPU, graphics card, RAM and Windows version, the orders you give, and character data that differs between PCs, which may include names and texts you wrote. It also saves the notes with a picture that you choose to send.
 
-It does not record your Windows or Steam name, or your voice. [b]Nothing is uploaded to the internet.[/b] A guest's record goes to the host's PC, and you can turn that off in the F8 panel before joining. Details in [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/blob/main/docs/BETA.txt]BETA.txt[/url].
+It does not record your Windows or Steam name, or your voice. [b]Nothing is uploaded to the internet.[/b] A guest's record goes to the host's PC, and you can turn that off in the F8 panel before joining. Details in [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/docs/BETA.txt]BETA.txt[/url].
 
 [size=5][b]Report a bug[/b][/size]
 
 [list=1]
 [*]During the game, press [b]F8[/b], describe the problem and click [b]Send note with a picture[/b].
 [*]Afterwards, the host opens F8 in the main menu and clicks [b]Open the reports folder[/b].
-[*]Open an [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/issues]issue[/url] with the mod version, what happened and whether you were host or guest.
+[*]Open an [url=https://github.com/klero314/ParalivesMultiplayerMod/issues]issue[/url] with the mod version, what happened and whether you were host or guest.
 [/list]
 
 An issue is public. Look through a report before attaching it, because it may contain your characters' names, your texts and pictures.
 
 [size=5][b]Credits[/b][/size]
 
-Uses [url=https://github.com/BepInEx/BepInEx]BepInEx[/url] and [url=https://github.com/BepInEx/HarmonyX]HarmonyX[/url]. Installer made with [url=https://jrsoftware.org/isinfo.php]Inno Setup[/url]. Third-party licenses: [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/blob/main/installer/THIRD-PARTY.txt]THIRD-PARTY.txt[/url]. Paralives and its art belong to their owners.
+Uses [url=https://github.com/BepInEx/BepInEx]BepInEx[/url] and [url=https://github.com/BepInEx/HarmonyX]HarmonyX[/url]. Installer made with [url=https://jrsoftware.org/isinfo.php]Inno Setup[/url]. Third-party licenses: [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/installer/THIRD-PARTY.txt]THIRD-PARTY.txt[/url]. Paralives and its art belong to their owners.
+
+[size=5][b]License[/b][/size]
+
+The mod's code is under the [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/LICENSE]MIT license[/url]: you can use, change and share it if you keep the notice. It does not cover Paralives art or screenshots.
 
 [line]
 
@@ -113,7 +117,7 @@ Juega a Paralives con tus amigos, de 2 a 4 jugadores en el mismo pueblo. Vivid e
 Todos los jugadores necesitan [b]la misma versión del mod y del juego[/b], en Windows.
 
 [list=1]
-[*]Descarga [i]ParalivesOnline-<versión>-Setup.exe[/i] desde [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/releases]Releases[/url].
+[*]Descarga [i]ParalivesOnline-<versión>-Setup.exe[/i] desde [url=https://github.com/klero314/ParalivesMultiplayerMod/releases]Releases[/url].
 [*]Cierra el juego y ejecútalo. Encuentra Paralives e instala BepInEx 5 si no lo tienes.
 [/list]
 
@@ -165,18 +169,22 @@ En red local, el amigo escribe la dirección del anfitrión en el panel F8 (puer
 
 La beta registra las sesiones en línea para encontrar fallos: errores, rendimiento, CPU, gráfica, RAM y versión de Windows, las órdenes que das y los datos de personajes que difieren entre los PC, que pueden incluir nombres y textos que escribiste. También guarda las notas con foto que decidas enviar.
 
-No registra tu nombre de Windows ni de Steam, ni tu voz. [b]Nada se sube a internet.[/b] El registro del invitado va al PC del anfitrión, y puedes desactivarlo en el panel F8 antes de entrar. Más detalles en [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/blob/main/docs/BETA.txt]BETA.txt[/url].
+No registra tu nombre de Windows ni de Steam, ni tu voz. [b]Nada se sube a internet.[/b] El registro del invitado va al PC del anfitrión, y puedes desactivarlo en el panel F8 antes de entrar. Más detalles en [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/docs/BETA.txt]BETA.txt[/url].
 
 [size=5][b]Avisar de un fallo[/b][/size]
 
 [list=1]
 [*]Durante la partida, pulsa [b]F8[/b], describe el problema y pulsa [b]Enviar nota con una foto[/b].
 [*]Al terminar, el anfitrión abre F8 en el menú principal y pulsa [b]Abrir la carpeta de informes[/b].
-[*]Abre un [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/issues]issue[/url] con la versión del mod, qué pasó y si eras anfitrión o invitado.
+[*]Abre un [url=https://github.com/klero314/ParalivesMultiplayerMod/issues]issue[/url] con la versión del mod, qué pasó y si eras anfitrión o invitado.
 [/list]
 
 Un issue es público. Revisa el informe antes de adjuntarlo, porque puede contener nombres de tus personajes, textos y fotos.
 
 [size=5][b]Créditos[/b][/size]
 
-Usa [url=https://github.com/BepInEx/BepInEx]BepInEx[/url] y [url=https://github.com/BepInEx/HarmonyX]HarmonyX[/url]. Instalador hecho con [url=https://jrsoftware.org/isinfo.php]Inno Setup[/url]. Licencias de terceros: [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/blob/main/installer/THIRD-PARTY.txt]THIRD-PARTY.txt[/url]. Paralives y su arte pertenecen a sus dueños.
+Usa [url=https://github.com/BepInEx/BepInEx]BepInEx[/url] y [url=https://github.com/BepInEx/HarmonyX]HarmonyX[/url]. Instalador hecho con [url=https://jrsoftware.org/isinfo.php]Inno Setup[/url]. Licencias de terceros: [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/installer/THIRD-PARTY.txt]THIRD-PARTY.txt[/url]. Paralives y su arte pertenecen a sus dueños.
+
+[size=5][b]Licencia[/b][/size]
+
+El código del mod tiene [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/LICENSE]licencia MIT[/url]: puedes usarlo, cambiarlo y compartirlo si conservas el aviso. No cubre el arte de Paralives ni las capturas.

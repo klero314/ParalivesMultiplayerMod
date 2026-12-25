@@ -4,6 +4,8 @@
 
 Play Paralives with your friends, from 2 to 4 players in the same town. Live in the same house or each in your own, with your own money, job, needs and relationships.
 
+![Two characters at home](docs/images/1-together.jpg)
+
 > **Open beta.** Expect bugs, and back up your saves. This is an unofficial fan mod, not affiliated with the makers of Paralives. You need your own copy of the game.
 
 ## What you can do
@@ -13,6 +15,8 @@ Play Paralives with your friends, from 2 to 4 players in the same town. Live in 
 - Build and decorate your home. The others see the changes.
 - Have babies, adopt, and invite neighbours.
 - Invite friends through Steam, without opening ports. Local network also works.
+
+![The house seen from above](docs/images/3-house.jpg)
 
 ## Install
 
@@ -71,8 +75,12 @@ An issue is public. Look through a report before attaching it, because it may co
 
 ## Development
 
-Build and test instructions, in Spanish: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). This repository contains no game code or files, except for the Paralives art in the installer pictures.
+Build and test instructions, in Spanish: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). This repository contains no game code or files, except for the Paralives art in the installer pictures and the screenshots.
 
 ## Credits
 
 Uses [BepInEx](https://github.com/BepInEx/BepInEx) and [HarmonyX](https://github.com/BepInEx/HarmonyX). Installer made with [Inno Setup](https://jrsoftware.org/isinfo.php). Third-party licenses: [THIRD-PARTY.txt](installer/THIRD-PARTY.txt). Paralives and its art belong to their owners.
+
+## License
+
+The mod's code is under the [MIT license](LICENSE): you can use, change and share it if you keep the notice. It does not cover Paralives art or screenshots.
