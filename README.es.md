@@ -4,7 +4,7 @@
 
 Juega a Paralives con tus amigos, de 2 a 4 jugadores en el mismo pueblo. Vivid en la misma casa o cada uno en la suya, con vuestro propio dinero, trabajo, necesidades y relaciones.
 
-![Dos personajes en casa](docs/images/1-together.jpg)
+![Dos personajes en casa, en una sesión de dos jugadores](docs/images/1-together.jpg)
 
 > **Beta abierta.** Puede haber fallos: haz copia de tus partidas. Es un mod no oficial hecho por fans, sin relación con los creadores de Paralives. Necesitas tener el juego.
 

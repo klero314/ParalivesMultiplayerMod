@@ -4,7 +4,7 @@
 
 Play Paralives with your friends, from 2 to 4 players in the same town. Live in the same house or each in your own, with your own money, job, needs and relationships.
 
-![Two characters at home](docs/images/1-together.jpg)
+![Two characters at home, in a two-player session](docs/images/1-together.jpg)
 
 > **Open beta.** Expect bugs, and back up your saves. This is an unofficial fan mod, not affiliated with the makers of Paralives. You need your own copy of the game.
 

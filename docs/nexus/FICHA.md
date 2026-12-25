@@ -7,7 +7,7 @@ Qué poner en cada campo al crear la página. Los nombres de los campos pueden v
 | Nombre | Paralives Online - Multiplayer (Beta) |
 | Versión | 0.3.0-beta |
 | Categoría | La más cercana a «Gameplay» o «Utilities» |
-| Autor | klero314 |
+| Autor | BebetoDev |
 | Requisitos | BepInEx 5.4.23 (x64, Mono). El instalador ya lo trae; hace falta solo con el .zip |
 
 ## Resumen
@@ -47,7 +47,7 @@ Están en `docs/images`. Súbelas en este orden; la primera es la portada.
 
 | Archivo | Texto |
 |---|---|
-| `1-together.jpg` | Two characters at home / Dos personajes en casa |
+| `1-together.jpg` | A two-player session / Una sesión de dos jugadores |
 | `2-living-room.jpg` | In the living room / En la sala |
 | `3-house.jpg` | The house from above / La casa desde arriba |
 | `4-daily-life.jpg` | One sleeps, the other is in the kitchen / Uno duerme, el otro está en la cocina |
@@ -56,7 +56,7 @@ Falta una captura del panel F8 con la partida abierta. El modo cámara lo oculta
 
 ## Antes de pulsar «Publicar»
 
-- [ ] Jugar una sesión con la 0.3.0 entre dos PC.
+- [x] Jugar una sesión con la 0.3.0 entre dos PC (25-12-2026).
 - [ ] Leer las reglas de Nexus y las condiciones de Paralives.
 - [ ] Decidir la imagen del instalador, que usa arte de Paralives.
 - [x] Licencia del código: MIT.

@@ -48,7 +48,7 @@ El mundo pesa 16,7 MB comprimido y se envía en unos 3 s.
 | **M2 Vida propia** | Hecho: necesidades, emociones, relaciones, dinero, trabajo, inventario, objetos, cartas y ventanas |
 | **M3 Hogares** | Hecho: crear familia, comprar casa, eventos y dinero por hogar |
 | **M4 Construcción** | Hecho: el solar editado se compara y viaja entero si cambian los muros; los muebles, como diferencias |
-| **M5 Internet** | Hecho: relé de Steam, invitaciones, expulsar, volver a entrar. Invitaciones probadas entre dos PC con la 0.2.2 |
+| **M5 Internet** | Hecho: relé de Steam, invitaciones, expulsar, volver a entrar. Probado entre dos PC con la 0.3.0 |
 | **M6 Beta** | Hasta 4 jugadores, copia de seguridad, panel en español e inglés, comprobación de versión, grabador de sesiones. Jugada por dos personas; faltan tres y cuatro |
 | **M7 Lanzamiento** | Zip listo con `tools\release.ps1`. Falta publicarlo en Nexus Mods y GitHub |
 
