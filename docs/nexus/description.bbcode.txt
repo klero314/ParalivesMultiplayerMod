@@ -1,0 +1,182 @@
+[center][size=6][b]Paralives Online[/b][/size]
+English below · Español más abajo[/center]
+
+[size=6][b]English[/b][/size]
+
+Play Paralives with your friends, from 2 to 4 players in the same town. Live in the same house or each in your own, with your own money, job, needs and relationships.
+
+[quote][b]Open beta.[/b] Expect bugs, and back up your saves. This is an unofficial fan mod, not affiliated with the makers of Paralives. You need your own copy of the game.[/quote]
+
+[size=5][b]What you can do[/b][/size]
+
+[list]
+[*]Share a household with the host, take over an existing one, or create your own family and buy a house.
+[*]Give orders to your characters: cook, shower, sleep, work, talk, play cards, travel, go to the doctor.
+[*]Build and decorate your home. The others see the changes.
+[*]Have babies, adopt, and invite neighbours.
+[*]Invite friends through Steam, without opening ports. Local network also works.
+[/list]
+
+[size=5][b]Install[/b][/size]
+
+Every player needs the [b]same version of the mod and of the game[/b], on Windows.
+
+[list=1]
+[*]Download [i]ParalivesOnline-<version>-Setup.exe[/i] from [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/releases]Releases[/url].
+[*]Close the game and run it. It finds Paralives and installs BepInEx 5 if you do not have it.
+[/list]
+
+Windows may show "unknown publisher" because the installer is not signed. If you prefer not to run it, install the [i].zip[/i] by hand:
+
+[list=1]
+[*]Install [url=https://github.com/BepInEx/BepInEx/releases]BepInEx 5.4.23[/url] (x64, Mono) in the Paralives folder.
+[*]Extract the zip over the Paralives folder. You should have [i]BepInEx\plugins\ParalivesOnline\ParalivesOnline.dll[/i].
+[/list]
+
+[b]Uninstall:[/b] Windows Settings > Apps > Paralives Online. If you used the zip, delete [i]BepInEx\plugins\ParalivesOnline[/i].
+
+[size=5][b]Play[/b][/size]
+
+[b]Host[/b]
+[list=1]
+[*]Load your game and press [b]F8[/b].
+[*]Click [b]Host this game[/b], then [b]Invite friends (Steam)[/b].
+[/list]
+
+[b]Friend[/b]
+[list=1]
+[*]Stay in the main menu and accept the Steam invitation.
+[*]Press [b]F8[/b] and choose [b]my own household[/b] or [b]live with the host[/b].
+[/list]
+
+On a local network, the friend types the host's address in the F8 panel (TCP port 7890). That connection has no password or encryption, so only use it on a network you trust.
+
+[size=5][b]Good to know[/b][/size]
+
+[list]
+[*]The world lives in the host's save. When the host leaves, the session ends.
+[*]A copy of the save is made before friends join. The last 5 are kept in [i]ParalivesOnline backups[/i], next to your saves.
+[*]Time is shared: anyone can pause or change the speed for everybody.
+[*]Play with people you trust. The host accepts what a guest changes in their own household, such as money.
+[*]After a game update, wait until the mod is confirmed to work with it.
+[/list]
+
+[size=5][b]Known limits[/b][/size]
+
+[list]
+[*]It has been played by two people on two PCs. Three and four players are supported but have not been tested with real people.
+[*]If two people build on the same lot at once, the last change wins.
+[*]Around 22:00 game time the frame rate drops. The game does this by itself, and it is more noticeable online.
+[*]In some of the game's pre-built houses, an order on one object may go to an identical one.
+[/list]
+
+[size=5][b]Privacy: what the beta records[/b][/size]
+
+The beta records online sessions to find bugs: errors, performance, CPU, graphics card, RAM and Windows version, the orders you give, and character data that differs between PCs, which may include names and texts you wrote. It also saves the notes with a picture that you choose to send.
+
+It does not record your Windows or Steam name, or your voice. [b]Nothing is uploaded to the internet.[/b] A guest's record goes to the host's PC, and you can turn that off in the F8 panel before joining. Details in [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/blob/main/docs/BETA.txt]BETA.txt[/url].
+
+[size=5][b]Report a bug[/b][/size]
+
+[list=1]
+[*]During the game, press [b]F8[/b], describe the problem and click [b]Send note with a picture[/b].
+[*]Afterwards, the host opens F8 in the main menu and clicks [b]Open the reports folder[/b].
+[*]Open an [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/issues]issue[/url] with the mod version, what happened and whether you were host or guest.
+[/list]
+
+An issue is public. Look through a report before attaching it, because it may contain your characters' names, your texts and pictures.
+
+[size=5][b]Credits[/b][/size]
+
+Uses [url=https://github.com/BepInEx/BepInEx]BepInEx[/url] and [url=https://github.com/BepInEx/HarmonyX]HarmonyX[/url]. Installer made with [url=https://jrsoftware.org/isinfo.php]Inno Setup[/url]. Third-party licenses: [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/blob/main/installer/THIRD-PARTY.txt]THIRD-PARTY.txt[/url]. Paralives and its art belong to their owners.
+
+[line]
+
+[size=6][b]Español[/b][/size]
+
+Juega a Paralives con tus amigos, de 2 a 4 jugadores en el mismo pueblo. Vivid en la misma casa o cada uno en la suya, con vuestro propio dinero, trabajo, necesidades y relaciones.
+
+[quote][b]Beta abierta.[/b] Puede haber fallos: haz copia de tus partidas. Es un mod no oficial hecho por fans, sin relación con los creadores de Paralives. Necesitas tener el juego.[/quote]
+
+[size=5][b]Qué puedes hacer[/b][/size]
+
+[list]
+[*]Compartir hogar con el anfitrión, tomar uno que ya existe, o crear tu propia familia y comprar una casa.
+[*]Dar órdenes a tus personajes: cocinar, ducharse, dormir, trabajar, conversar, jugar cartas, viajar, ir al médico.
+[*]Construir y decorar tu casa. Los demás ven los cambios.
+[*]Tener bebés, adoptar e invitar a vecinos.
+[*]Invitar a tus amigos por Steam, sin abrir puertos. También funciona en red local.
+[/list]
+
+[size=5][b]Instalar[/b][/size]
+
+Todos los jugadores necesitan [b]la misma versión del mod y del juego[/b], en Windows.
+
+[list=1]
+[*]Descarga [i]ParalivesOnline-<versión>-Setup.exe[/i] desde [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/releases]Releases[/url].
+[*]Cierra el juego y ejecútalo. Encuentra Paralives e instala BepInEx 5 si no lo tienes.
+[/list]
+
+Windows puede avisar de "editor desconocido" porque el instalador no está firmado. Si prefieres no usarlo, instala el [i].zip[/i] a mano:
+
+[list=1]
+[*]Instala [url=https://github.com/BepInEx/BepInEx/releases]BepInEx 5.4.23[/url] (x64, Mono) en la carpeta de Paralives.
+[*]Extrae el zip sobre la carpeta de Paralives. Debe quedar [i]BepInEx\plugins\ParalivesOnline\ParalivesOnline.dll[/i].
+[/list]
+
+[b]Desinstalar:[/b] Configuración de Windows > Aplicaciones > Paralives Online. Si usaste el zip, borra [i]BepInEx\plugins\ParalivesOnline[/i].
+
+[size=5][b]Jugar[/b][/size]
+
+[b]Anfitrión[/b]
+[list=1]
+[*]Carga tu partida y pulsa [b]F8[/b].
+[*]Pulsa [b]Abrir esta partida a amigos[/b] y luego [b]Invitar amigos (Steam)[/b].
+[/list]
+
+[b]Amigo[/b]
+[list=1]
+[*]Quédate en el menú principal y acepta la invitación de Steam.
+[*]Pulsa [b]F8[/b] y elige [b]mi propio hogar[/b] o [b]vivir con el anfitrión[/b].
+[/list]
+
+En red local, el amigo escribe la dirección del anfitrión en el panel F8 (puerto TCP 7890). Esa conexión no tiene contraseña ni cifrado: úsala solo en una red de confianza.
+
+[size=5][b]Conviene saber[/b][/size]
+
+[list]
+[*]El mundo está en la partida del anfitrión. Cuando el anfitrión sale, la sesión termina.
+[*]Antes de que entren los amigos se hace una copia de la partida. Las 5 últimas quedan en [i]ParalivesOnline backups[/i], junto a tus partidas.
+[*]El tiempo es compartido: cualquiera puede pausar o cambiar la velocidad para todos.
+[*]Juega con gente de confianza. El anfitrión acepta lo que un invitado cambia en su propio hogar, por ejemplo el dinero.
+[*]Si el juego se actualiza, espera a que se confirme que el mod funciona con esa versión.
+[/list]
+
+[size=5][b]Límites conocidos[/b][/size]
+
+[list]
+[*]Lo han jugado dos personas en dos PC. Admite tres y cuatro jugadores, pero no se ha probado con personas reales.
+[*]Si dos personas construyen en el mismo solar a la vez, vale el último cambio.
+[*]Hacia las 22:00 del juego bajan los fps. Lo hace el propio juego, y en línea se nota más.
+[*]En algunas casas prediseñadas del juego, una orden sobre un objeto puede ir a otro idéntico.
+[/list]
+
+[size=5][b]Privacidad: qué registra la beta[/b][/size]
+
+La beta registra las sesiones en línea para encontrar fallos: errores, rendimiento, CPU, gráfica, RAM y versión de Windows, las órdenes que das y los datos de personajes que difieren entre los PC, que pueden incluir nombres y textos que escribiste. También guarda las notas con foto que decidas enviar.
+
+No registra tu nombre de Windows ni de Steam, ni tu voz. [b]Nada se sube a internet.[/b] El registro del invitado va al PC del anfitrión, y puedes desactivarlo en el panel F8 antes de entrar. Más detalles en [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/blob/main/docs/BETA.txt]BETA.txt[/url].
+
+[size=5][b]Avisar de un fallo[/b][/size]
+
+[list=1]
+[*]Durante la partida, pulsa [b]F8[/b], describe el problema y pulsa [b]Enviar nota con una foto[/b].
+[*]Al terminar, el anfitrión abre F8 en el menú principal y pulsa [b]Abrir la carpeta de informes[/b].
+[*]Abre un [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/issues]issue[/url] con la versión del mod, qué pasó y si eras anfitrión o invitado.
+[/list]
+
+Un issue es público. Revisa el informe antes de adjuntarlo, porque puede contener nombres de tus personajes, textos y fotos.
+
+[size=5][b]Créditos[/b][/size]
+
+Usa [url=https://github.com/BepInEx/BepInEx]BepInEx[/url] y [url=https://github.com/BepInEx/HarmonyX]HarmonyX[/url]. Instalador hecho con [url=https://jrsoftware.org/isinfo.php]Inno Setup[/url]. Licencias de terceros: [url=https://github.com/TU-USUARIO/TU-REPOSITORIO/blob/main/installer/THIRD-PARTY.txt]THIRD-PARTY.txt[/url]. Paralives y su arte pertenecen a sus dueños.

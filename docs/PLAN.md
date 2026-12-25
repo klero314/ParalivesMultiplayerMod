@@ -48,8 +48,8 @@ El mundo pesa 16,7 MB comprimido y se envía en unos 3 s.
 | **M2 Vida propia** | Hecho: necesidades, emociones, relaciones, dinero, trabajo, inventario, objetos, cartas y ventanas |
 | **M3 Hogares** | Hecho: crear familia, comprar casa, eventos y dinero por hogar |
 | **M4 Construcción** | Hecho: el solar editado se compara y viaja entero si cambian los muros; los muebles, como diferencias |
-| **M5 Internet** | Escrito: relé de Steam, invitaciones, expulsar, volver a entrar. **Falta probarlo entre dos cuentas de Steam** |
-| **M6 Beta** | Hasta 4 jugadores, copia de seguridad, panel en español e inglés, comprobación de versión, grabador de sesiones. **Falta una beta con personas** |
+| **M5 Internet** | Hecho: relé de Steam, invitaciones, expulsar, volver a entrar. Invitaciones probadas entre dos PC con la 0.2.2 |
+| **M6 Beta** | Hasta 4 jugadores, copia de seguridad, panel en español e inglés, comprobación de versión, grabador de sesiones. Jugada por dos personas; faltan tres y cuatro |
 | **M7 Lanzamiento** | Zip listo con `tools\release.ps1`. Falta publicarlo en Nexus Mods y GitHub |
 
 ## Cómo viaja cada cosa
@@ -85,7 +85,6 @@ Solo en la compilación beta (`-p:Beta=true`, `release.ps1 -Beta`). `BetaReport.
 
 ## Límites actuales
 
-- Las partidas por Steam no se han probado entre dos ordenadores.
 - El host confía en los cambios que un invitado hace en su propio hogar, por ejemplo el dinero. Es para jugar con amigos, no con desconocidos.
 - La conexión por red local no tiene contraseña ni cifrado: solo en redes de confianza.
 - Si el host cierra, la sesión termina. El mundo queda en su partida.

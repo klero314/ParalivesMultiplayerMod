@@ -1,60 +1,78 @@
 # Paralives Online
 
-Mod multijugador para Paralives. Plan y estado: [docs/PLAN.md](docs/PLAN.md).
+**English** · [Español](README.es.md)
 
-## Probar tú solo, en un PC
+Play Paralives with your friends, from 2 to 4 players in the same town. Live in the same house or each in your own, with your own money, job, needs and relationships.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\testenv.ps1
-```
+> **Open beta.** Expect bugs, and back up your saves. This is an unofficial fan mod, not affiliated with the makers of Paralives. You need your own copy of the game.
 
-Abre dos copias del juego. La ventana **host** es tuya; la **client** la maneja un bot.
+## What you can do
 
-1. En tu ventana, carga o crea una partida y ten un hogar en juego.
-2. Pulsa **F8** y luego **Host this game**.
-3. El bot entra solo, toma otro hogar y da órdenes cada 8 s.
+- Share a household with the host, take over an existing one, or create your own family and buy a house.
+- Give orders to your characters: cook, shower, sleep, work, talk, play cards, travel, go to the doctor.
+- Build and decorate your home. The others see the changes.
+- Have babies, adopt, and invite neighbours.
+- Invite friends through Steam, without opening ports. Local network also works.
 
-| Opción | Efecto |
-|---|---|
-| `-HostAuto -Test home` | Bañarse, ducharse, cocinar, comer y dormir, en el hogar del invitado |
-| `-HostAuto -Test cook` | Solo cocinar y comer |
-| `-HostAuto -Test birth` | Un parto de gemelos en el hogar del invitado |
-| `-HostAuto -Test misc` | Invitar, adoptar y vender la casa, como invitado |
-| `-HostAuto -Test see` | Que los jugadores se vean siempre y los vecinos caminen con animación |
-| `-HostAuto -Test life` | Buscar trabajo y usar el teléfono, pintar la casa, dormir y viajar con el mapa, como invitado |
-| `-HostAuto -Test orders` | Órdenes del invitado que se perdían: médico, ordenador con silla, interrumpir una caminata |
-| `-HostAuto -Test beta` | Provoca fallos para comprobar que el informe de la beta los recoge |
-| `-HostAuto -Test card` | Solo la prueba de conversar y jugar una carta |
-| `-House same` | El bot vive en tu misma casa |
-| `-HostAuto` | Ambos lados automáticos, con todas las pruebas |
-| `-HostAuto -Test family` | Solo la prueba de crear familia y comprar casa |
-| `-Stop` | Cierra las dos copias |
+## Install
 
-Con `-HostAuto`, los resultados salen como `TEST … PASS|FAIL` en `testenv\*\BepInEx\LogOutput.log`. Además:
+Every player needs the **same version of the mod and of the game**, on Windows.
 
-- `node tools\compare.mjs` compara lo que vieron ambos lados.
-- `node tools\player3.mjs` añade un tercer jugador sin abrir otra copia del juego.
+1. Download `ParalivesOnline-<version>-Setup.exe` from [Releases](../../releases).
+2. Close the game and run it. It finds Paralives and installs BepInEx 5 if you do not have it.
 
-## Publicar
+Windows may show "unknown publisher" because the installer is not signed. If you prefer not to run it, install the `.zip` by hand:
 
-`powershell -ExecutionPolicy Bypass -File tools\release.ps1` crea en `dist\` el instalador (`ParalivesOnline-<versión>-Setup.exe`) y el `.zip` para instalar a mano. `tools\test-installer.ps1` prueba el instalador en carpetas falsas. Con `-Beta`, la versión que graba las sesiones; `node tools\report.mjs` resume la última. Instrucciones para jugadores: [docs/INSTALL.txt](docs/INSTALL.txt).
+1. Install [BepInEx 5.4.23](https://github.com/BepInEx/BepInEx/releases) (x64, Mono) in the Paralives folder.
+2. Extract the zip over the Paralives folder. You should have `BepInEx\plugins\ParalivesOnline\ParalivesOnline.dll`.
 
-Las copias usan `testenv\`: no tocan tus partidas ni la instalación de Steam. Necesitan unos 15 GB de RAM libres entre las dos.
+**Uninstall:** Windows Settings > Apps > Paralives Online. If you used the zip, delete `BepInEx\plugins\ParalivesOnline`.
 
-## Estructura
+## Play
 
-| Archivo | Función |
-|---|---|
-| `src/Session.cs` | Host, unión, envío del mundo, instantáneas |
-| `src/Replication.cs` | Estado de cada personaje |
-| `src/Patches.cs` | Cambios en el juego |
-| `src/DataSync.cs`, `ItemSync.cs`, `LotSync.cs`, `NewArrivals.cs` | Datos, objetos, construcción y personajes nuevos |
-| `src/Outcomes.cs`, `HouseholdContext.cs`, `Births.cs` | Efectos, cartas, nacimientos y contexto de cada hogar |
-| `src/Net.cs`, `Steam.cs` | Red local y Steam |
-| `src/BetaReport.cs` | Grabador de sesiones, solo en la beta |
-| `src/Presence.cs` | Qué personajes tienen modelo en cada PC |
-| `src/Pickers.cs` | Ventanas de «elige un personaje» |
-| `src/Panel.cs` | Panel F8 |
-| `installer/` | Instalador (Inno Setup) y sus imágenes |
-| `src/TestDriver.cs`, `SelfTest.cs`, `HomeTest.cs`, `MiscTest.cs` | Bot y pruebas |
-| `reference/` | Juego descompilado, solo local, nunca publicar |
+**Host**
+1. Load your game and press **F8**.
+2. Click **Host this game**, then **Invite friends (Steam)**.
+
+**Friend**
+1. Stay in the main menu and accept the Steam invitation.
+2. Press **F8** and choose **my own household** or **live with the host**.
+
+On a local network, the friend types the host's address in the F8 panel (TCP port 7890). That connection has no password or encryption, so only use it on a network you trust.
+
+## Good to know
+
+- The world lives in the host's save. When the host leaves, the session ends.
+- A copy of the save is made before friends join. The last 5 are kept in `ParalivesOnline backups`, next to your saves.
+- Time is shared: anyone can pause or change the speed for everybody.
+- Play with people you trust. The host accepts what a guest changes in their own household, such as money.
+- After a game update, wait until the mod is confirmed to work with it.
+
+## Known limits
+
+- It has been played by two people on two PCs. Three and four players are supported but have not been tested with real people.
+- If two people build on the same lot at once, the last change wins.
+- Around 22:00 game time the frame rate drops. The game does this by itself, and it is more noticeable online.
+- In some of the game's pre-built houses, an order on one object may go to an identical one.
+
+## Privacy: what the beta records
+
+The beta records online sessions to find bugs: errors, performance, CPU, graphics card, RAM and Windows version, the orders you give, and character data that differs between PCs, which may include names and texts you wrote. It also saves the notes with a picture that you choose to send.
+
+It does not record your Windows or Steam name, or your voice. **Nothing is uploaded to the internet.** A guest's record goes to the host's PC, and you can turn that off in the F8 panel before joining. Details in [BETA.txt](docs/BETA.txt).
+
+## Report a bug
+
+1. During the game, press **F8**, describe the problem and click **Send note with a picture**.
+2. Afterwards, the host opens F8 in the main menu and clicks **Open the reports folder**.
+3. Open an [issue](../../issues) with the mod version, what happened and whether you were host or guest.
+
+An issue is public. Look through a report before attaching it, because it may contain your characters' names, your texts and pictures.
+
+## Development
+
+Build and test instructions, in Spanish: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). This repository contains no game code or files, except for the Paralives art in the installer pictures.
+
+## Credits
+
+Uses [BepInEx](https://github.com/BepInEx/BepInEx) and [HarmonyX](https://github.com/BepInEx/HarmonyX). Installer made with [Inno Setup](https://jrsoftware.org/isinfo.php). Third-party licenses: [THIRD-PARTY.txt](installer/THIRD-PARTY.txt). Paralives and its art belong to their owners.

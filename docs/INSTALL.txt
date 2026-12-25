@@ -1,4 +1,4 @@
-PARALIVES ONLINE - play Paralives together (2 to 4 players)
+﻿PARALIVES ONLINE - play Paralives together (2 to 4 players) (español más abajo)
 
 INSTALL (every player)
  Run ParalivesOnline-<version>-Setup.exe. It finds the game and brings everything it needs, BepInEx included.
@@ -23,3 +23,31 @@ GOOD TO KNOW
    next to your saves (the last 5).
  - Time is shared: any player can pause or change the speed, for everybody.
  - Unofficial mod, not affiliated with the makers of Paralives.
+
+------------------------------------------------------------------------------------------
+
+PARALIVES ONLINE - juega a Paralives con amigos (de 2 a 4 jugadores)
+
+INSTALAR (cada jugador)
+ Ejecuta ParalivesOnline-<versión>-Setup.exe. Encuentra el juego y trae todo lo necesario, BepInEx incluido.
+ Para quitar el mod: Configuración de Windows > Aplicaciones > Paralives Online.
+ Quita cualquier otro mod multijugador. Todos necesitan la misma versión del juego y del mod.
+
+ A mano, con el zip:
+ 1. Instala BepInEx 5.4.23 (x64, Mono) en la carpeta de Paralives: https://github.com/BepInEx/BepInEx/releases
+ 2. Extrae el zip sobre la carpeta de Paralives. Debe quedar BepInEx\plugins\ParalivesOnline\ParalivesOnline.dll
+
+JUGAR
+ Anfitrión: carga tu partida, pulsa F8, «Abrir esta partida a amigos» y luego «Invitar amigos (Steam)».
+ Amigo:     quédate en el menú principal, acepta la invitación de Steam, pulsa F8 y elige cómo vivir:
+            - «vivir con el anfitrión»: el mismo hogar
+            - «mi propio hogar»: crea una familia y compra una casa, o toma un hogar que ya existe
+
+ Red local sin Steam: el amigo escribe la dirección del anfitrión en el panel F8 (puerto TCP 7890).
+ Hazlo solo en una red de confianza: esa conexión no tiene contraseña.
+
+CONVIENE SABER
+ - El mundo está en la partida del anfitrión. Antes de abrirla se guarda una copia en «ParalivesOnline backups»,
+   junto a tus partidas (las 5 últimas).
+ - El tiempo es compartido: cualquier jugador puede pausar o cambiar la velocidad, para todos.
+ - Mod no oficial, sin relación con los creadores de Paralives.
