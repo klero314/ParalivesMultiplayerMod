@@ -90,6 +90,7 @@ namespace ParalivesOnline
                     h = h * 31 + Mathf.RoundToInt(p.x * 50) * 7 + Mathf.RoundToInt(p.y * 50) * 13 + Mathf.RoundToInt(p.z * 50);
                     h = h * 31 + Mathf.RoundToInt(r.y);
                 }
+                foreach (var seat in item.ItemChairSlots) if (seat.Value != null) h = h * 31 + seat.Value.ItemInSlotInstanceID;
                 if (item.Colors != null) foreach (var c in item.Colors) h = h * 31 + c.GetHashCode();
                 int states = 0;   // order does not matter
                 foreach (var s in item.StateValues) states += s.Key.GetHashCode() * 31 + Mathf.RoundToInt(s.Value * 100);
@@ -192,6 +193,36 @@ namespace ParalivesOnline
                     && ((Vector3)item.CubeTransform.LocalPosition - data.Position).sqrMagnitude > 0.0001f || Quaternion.Angle(item.transform.localRotation, data.Rotation) > 1f && item.CharacterHoldingGUID == 0)
                     Place(item, data, lot);
             }
+            if (lot != null) Seats(item, data, lot);
+        }
+
+        // Which chair goes with which desk: without it nobody can sit down at a computer.
+        private static void Seats(ItemObjectRoot item, AssetLotDataItem data, AssetLot lot)
+        {
+            foreach (var seat in data.ItemChairSlots)
+            {
+                if (item.ItemChairSlots.TryGetValue(seat.GUID, out var slot) && slot != null) slot.ItemInSlotInstanceID = seat.InstanceID;   // tables of adjustable size make theirs a frame later, from the same data
+                if (seat.InstanceID > 0) Seat(item, seat.GUID, Find(lot.GUID, seat.InstanceID));
+            }
+            if (data.ChairSlotPlacedOnGUID == 0 || item.ItemAttachedTo != null) return;
+            foreach (var desk in lot.LotItems)   // the chair came after the desk
+                if (desk != null && ChairAt(desk, data.ChairSlotPlacedOnGUID) == item.InstanceID) { Seat(desk, data.ChairSlotPlacedOnGUID, item); return; }
+        }
+
+        private static int ChairAt(ItemObjectRoot desk, ulong seat)
+        {
+            if (desk.ItemChairSlots.TryGetValue(seat, out var slot) && slot != null) return slot.ItemInSlotInstanceID;
+            foreach (var made in desk.ChairSlotInstanceIDByRepeaters.Values) if (made.TryGetValue(seat, out int chair)) return chair;
+            return -1;
+        }
+
+        private static void Seat(ItemObjectRoot desk, ulong seat, ItemObjectRoot chair)
+        {
+            if (chair == null) return;
+            if (chair.ItemAttachedTo != null && chair.ItemAttachedTo != desk) chair.ItemAttachedTo.ItemsAttachedToThis.Remove(chair);
+            chair.ChairSlotPlacedOn = seat;
+            chair.ItemAttachedTo = desk;
+            desk.ItemsAttachedToThis.AddUnique(chair);
         }
 
         // Used up food and put away phones stay in the world, switched off.

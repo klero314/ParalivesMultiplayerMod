@@ -15,7 +15,7 @@ namespace ParalivesOnline
     // resulting state and let the game's own view systems draw it. Clients only send orders.
     public class Session : MonoBehaviour
     {
-        public const int Protocol = 6;
+        public const int Protocol = 7;
         public const int MaxPlayers = 4;
         private const float SnapshotInterval = 0.1f;
         public static readonly string GameBuild = typeof(AssetCharacter).Module.ModuleVersionId.ToString();   // Application.version barely changes between patches
@@ -130,6 +130,7 @@ namespace ParalivesOnline
                         Plugin.Log.LogWarning("order rejected: not the owner");
                         return;
                     }
+                    o.Target.ItemInstanceID = Buildings.FromClient(o.Target.ItemInstanceID, o.Lot);
                     peer.Selected = o.Characters.ToList();
                     ulong orderGuid = AssetManager.GetNewGUID();
                     if (_orderedBy.Count > 1000) _orderedBy.Clear();
@@ -243,11 +244,19 @@ namespace ParalivesOnline
             else LotManager.Instance.ReplaceImpostorWithRealLot(lot, true);
         }
 
+        private readonly Dictionary<ulong, string> _queues = new Dictionary<ulong, string>();
+        private int _turn;
+
         private void BroadcastSnapshot()
         {
+            if (!Peers.Any(p => p.Ready)) return;
             var characters = CharacterManager.Instance.Characters.Where(c => !c.IsDummy).ToList();
             var households = PlayerHouseholds.ToList();
-            var queues = characters.Select(c => CharacterState.SerializeQueue(c)).ToList();
+            _turn++;
+            // Nobody sees the ones without a model: once a second is enough for them.
+            foreach (var c in characters)
+                if (c.IsVisualLoaded || !_queues.ContainsKey(c.GUID) || (c.GUID + (ulong)_turn) % 10 == 0) _queues[c.GUID] = CharacterState.SerializeQueue(c);
+            var queues = characters.Select(c => _queues[c.GUID]).ToList();
             foreach (var peer in Peers)
             {
                 if (!peer.Ready || peer.Backlog > 5) continue;   // never pile up stale snapshots on a slow link
@@ -427,7 +436,11 @@ namespace ParalivesOnline
             }
         }
 
-        public void SendOrder(Order order) => Server.Send(Msg.Order, order.Write);
+        public void SendOrder(Order order)
+        {
+            order.Target.ItemInstanceID = Buildings.ToHost(order.Target.ItemInstanceID, ref order.Lot);
+            Server.Send(Msg.Order, order.Write);
+        }
 
         // ---------- both ----------
 
@@ -471,13 +484,13 @@ namespace ParalivesOnline
                 if (Time.unscaledTime >= _nextSnapshot && SavedGameManager.Instance.IsGameLoaded)
                 {
                     _nextSnapshot = Time.unscaledTime + SnapshotInterval;
-                    BroadcastSnapshot();
+                    using (BetaReport.Part("snapshot")) BroadcastSnapshot();
                 }
                 if (Peers.Any(p => p.Ready) && SavedGameManager.Instance.IsGameLoaded)
                 {
-                    NewArrivals.HostTick(Peers);
-                    DataSync.HostTick(Peers);
-                    ItemSync.HostTick(Peers);
+                    using (BetaReport.Part("arrivals")) NewArrivals.HostTick(Peers);
+                    using (BetaReport.Part("data")) DataSync.HostTick(Peers);
+                    using (BetaReport.Part("items")) ItemSync.HostTick(Peers);
                 }
                 if (Peers.Any(p => p.Held != null) && SavedGameManager.Instance.IsGameLoaded) LotSync.Tick();   // also for those still loading
                 ItemSync.SendDestroyed(Peers);
@@ -489,7 +502,7 @@ namespace ParalivesOnline
                     if (m.type != Msg.Dropped)
                     {
                         var clock = System.Diagnostics.Stopwatch.StartNew();
-                        try { HandleFromHost(m.type, m.body); }
+                        try { using (BetaReport.Part("in " + m.type)) HandleFromHost(m.type, m.body); }
                         catch (Exception e) { Plugin.Log.LogError($"{m.type}: {e}"); }   // one bad update must not end the session
                         if (m.type != Msg.Snapshot || clock.ElapsedMilliseconds > 20) BetaReport.Did($"{(m.type == Msg.Data ? "Data " + (Kind)m.body[0] : m.type.ToString())} {clock.ElapsedMilliseconds} ms");
                     }
@@ -502,8 +515,8 @@ namespace ParalivesOnline
                         if (playing) SystemManager.Instance.RegisterMessage(new MessageUnloadGame());
                     }
                 }
-                if (IsClient && SavedGameManager.Instance.IsGameLoaded) ClientTick();
-                if (IsClient)
+                if (IsClient && SavedGameManager.Instance.IsGameLoaded) using (BetaReport.Part("edits")) ClientTick();
+                if (IsClient) using (BetaReport.Part("replicas"))
                     foreach (var kv in _replicas) kv.Value.Smooth(CharacterManager.Instance.GetCharacterByGUID(kv.Key));
             }
         }

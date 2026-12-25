@@ -62,7 +62,7 @@ title('Orders');
 const orders = {};
 for (const { t, d } of of('order')) (orders[`${d.who} ${d.name}`] ??= []).push({ t, ...d });
 console.table(Object.entries(orders).map(([name, l]) => ({ name, times: l.length, neverStarted: l.filter(o => !o.started && !o.cancelled && !name.includes('(instant)') && !/^(session ended|guest left)$/.test(o.last)).length,
-  under2s: l.filter(o => o.started && o.ran < 2 && !o.cancelled).length, medianRunS: q(l.filter(o => o.started).map(o => o.ran), .5), maxWaitS: Math.max(...l.map(o => o.waited)), last: [...new Set(l.map(o => o.last))].join(' '),
+  under2s: l.filter(o => o.started && o.ran < 2 && !o.cancelled).length, medianRunS: q(l.filter(o => o.started).map(o => o.ran), .5), maxWaitS: Math.max(...l.map(o => o.waited)), last: [...new Set(l.map(o => o.last))].join(' '), why: l.find(o => !o.started && o.why)?.why.slice(0, 90) ?? '',
   first: at(l[0].t) })).sort((a, b) => b.neverStarted - a.neverStarted || b.under2s - a.under2s));
 
 title('Performance (10 s samples)');

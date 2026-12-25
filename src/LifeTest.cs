@@ -167,13 +167,13 @@ namespace ParalivesOnline
             var bed = lot.LotItems.First(i => i != null && i.gameObject.activeInHierarchy && i.GetComponent<ItemMeshDeformation>() != null);
             Player.CameraCurrentCharacterFollowTarget = me.GUID;
             Order(me, Sleep, bed);
-            int lying = 0, standing = 0, covered = 0;
+            int lying = 0, standing = 0, up = 0, covered = 0;
             for (int i = 0; i < (quick ? 200 : 440); i++)
             {
                 yield return new WaitForSecondsRealtime(0.25f);
                 if (!Doing(me, Sleep)) continue;
                 bool down = HeadHeight(me) < 1.1f;
-                if (down) lying++; else if (lying > 8) standing++;
+                if (down) { lying++; standing += up; up = 0; } else if (lying > 8) up++;   // up and down again; waking up is fine
                 if (bed != null && bed.GetComponent<ItemMeshDeformation>().OccupiedItemSlotData.Any(s => s.CharacterGUID == me.GUID)) covered++;
                 if (lying == 60 && bed != null)
                 {
@@ -182,7 +182,7 @@ namespace ParalivesOnline
                     PlayerManager.Instance.HybridPlayer1.HybridCamera.FreeCamera.XAngleRatio = 1;
                 }
                 if (lying == 100) ScreenCapture.CaptureScreenshot(DataPathPatch.Override + "/sleep.png");
-                if (standing == 4) ScreenCapture.CaptureScreenshot(DataPathPatch.Override + "/sleep-standing.png");
+                if (up == 4) ScreenCapture.CaptureScreenshot(DataPathPatch.Override + "/sleep-standing.png");
             }
             Report("life-sleeps-lying", lying > (quick ? 60 : 150) && standing == 0, $"lying {lying}, standing {standing}");
             Report("life-under-the-covers", covered > (quick ? 60 : 100), $"{covered}");

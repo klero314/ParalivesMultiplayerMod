@@ -73,7 +73,7 @@ namespace ParalivesOnline
         {
             yield return new WaitForSecondsRealtime(12);
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "family") { Playing = false; yield return NewFamily(); Plugin.Log.LogInfo("TESTS DONE"); yield break; }
-            if (Environment.GetEnvironmentVariable("PMP_TEST") is "home" or "cook" or "birth") { yield return HomeTest.Client(); yield break; }
+            if (Environment.GetEnvironmentVariable("PMP_TEST") is "home" or "cook" or "birth" or "orders") { yield return HomeTest.Client(); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "card") { yield return Card(); Plugin.Log.LogInfo("TESTS DONE"); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "misc") { Playing = false; yield return MiscTest.Client(); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") == "see") { Playing = false; yield return SeeTest.Client(); yield break; }

@@ -35,12 +35,17 @@ namespace ParalivesOnline
             Plugin.Log.LogInfo("GAME LOADED");
             if (!HouseholdManager.Instance.HasCurrentHousehold)
                 LotManager.Instance.ChangeHousehold(ZoneManager.Instance.GetLotPerimeterZoneObjectByGUID(Session.PickHousehold(0).Data.OwnedLots[0]));
-            yield return new WaitForSecondsRealtime(3);
+            bool shared = Environment.GetEnvironmentVariable("PMP_HOUSE") == "same" && Environment.GetEnvironmentVariable("PMP_TEST") == "card";
+            int Talkers(AssetHousehold h) => h.Data.Characters.Count(c => CharacterManager.Instance.GetCharacterByGUID(c)?.Data.Age >= 18);
+            if (shared && Talkers(HouseholdManager.Instance.CurrentHousehold) < 2)   // a family that can talk among themselves
+                LotManager.Instance.ChangeHousehold(HouseholdManager.Instance.AllHouseholds.Where(h => Talkers(h) >= 2).SelectMany(h => h.Data.OwnedLots).Select(ZoneManager.Instance.GetLotPerimeterZoneObjectByGUID).First(z => z != null));
+            yield return new WaitForSecondsRealtime(shared ? 12 : 3);
             ParaTime.SetTimeSpeed(0);
             Session.Instance.Host(Panel.Port);
+            if (Environment.GetEnvironmentVariable("PMP_TEST") == "alone") { ParaTime.SetTimeSpeed(1); yield break; }   // the game by itself, to compare its pauses
             StartCoroutine(Record());
             StartCoroutine(SelfTest.Dump());
-            if (Environment.GetEnvironmentVariable("PMP_TEST") is "home" or "cook" or "birth") StartCoroutine(HomeTest.Host());
+            if (Environment.GetEnvironmentVariable("PMP_TEST") is "home" or "cook" or "birth" or "orders") StartCoroutine(HomeTest.Host());
             else if (Environment.GetEnvironmentVariable("PMP_TEST") == "misc") StartCoroutine(MiscTest.Host());
             else if (Environment.GetEnvironmentVariable("PMP_TEST") == "see") StartCoroutine(SeeTest.Host());
             else if (Environment.GetEnvironmentVariable("PMP_TEST") == "life") StartCoroutine(LifeTest.Host());

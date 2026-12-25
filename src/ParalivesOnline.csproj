@@ -18,5 +18,6 @@
     <Reference Include="$(Managed)\Kybernetik.Animancer.dll" Private="false" />
     <Reference Include="$(Managed)\Unity.Mathematics.dll;$(Managed)\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.IMGUIModule.dll;$(Managed)\UnityEngine.JSONSerializeModule.dll;$(Managed)\UnityEngine.ScreenCaptureModule.dll;$(Managed)\UnityEngine.ImageConversionModule.dll;$(Managed)\UnityEngine.AnimationModule.dll;$(Managed)\UnityEngine.PhysicsModule.dll;$(Managed)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.AIModule.dll;$(Managed)\UnityEngine.IMGUIModule.dll;$(Managed)\UnityEngine.JSONSerializeModule.dll;$(Managed)\UnityEngine.ScreenCaptureModule.dll;$(Managed)\UnityEngine.ImageConversionModule.dll;$(Managed)\UnityEngine.AnimationModule.dll;$(Managed)\UnityEngine.AIModule.dll;$(Managed)\UnityEngine.UI.dll" Private="false" />
   </ItemGroup>
 </Project>

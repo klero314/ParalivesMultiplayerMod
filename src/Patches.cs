@@ -22,6 +22,59 @@ namespace ParalivesOnline
         }
     }
 
+    // A far away building is drawn as one item that every machine numbers by itself, so it is named by its lot.
+    internal static class Buildings
+    {
+        private const int OfLot = int.MinValue;
+
+        public static int ToHost(int item, ref ulong lot)
+        {
+            ulong building = ItemManager.Instance.GetItemByInstanceID(item)?.IsImpostorForLot ?? 0;
+            if (building == 0) return item;
+            lot = building;
+            return OfLot;
+        }
+
+        public static int FromClient(int item, ulong lot)
+        {
+            if (item != OfLot) return item;
+            var building = LotManager.Instance.GetLotByGUID(lot)?.ImpostorObject;
+            return building != null ? building.GetComponent<ItemObjectRoot>().InstanceID : -1;   // -1: the host has the real one
+        }
+
+        [HarmonyPatch(typeof(ImpostorIsLotTypeEvaluator), nameof(ImpostorIsLotTypeEvaluator.Evaluate))]
+        private static class RealOnHost
+        {
+            private static void Postfix(ContextRequirement requirement, ContextData data, ref bool __result)
+            {
+                if (Session.IsHost && data.ItemReference == null && data.LotGUID != 0) __result = LotManager.Instance.GetLotByGUID(data.LotGUID)?.Data?.LotTypeGUID == requirement.LotType;
+            }
+        }
+    }
+
+    // Stopped half way through a door or on the stairs, a character stands where no path begins, and the game drops the new order.
+    [HarmonyPatch(typeof(UpdateCharacterActions), "GenerateCharacterPath")]
+    internal static class PathFromDoorway
+    {
+        private static bool _again;
+
+        private static void Postfix(UpdateCharacterActions __instance, AssetCharacter characterAsset, (UnityEngine.Vector3, Option<float>) endPositionRotation, ulong interactionGUID, ref bool __result)
+        {
+            if (__result || _again || !Session.IsHost || !Presence.IsPlayers(characterAsset.GUID)) return;
+            int mask = PathfindingManager.GetCharacterNavmeshAreaMaskUsable(characterAsset);
+            var at = characterAsset.Data.Position;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(at, out var near, 3f, mask) || (near.position - at).sqrMagnitude < 0.0025f) return;
+            characterAsset.Data.Position = near.position;
+            _again = true;
+            try { __result = (bool)Again.Invoke(__instance, new object[] { characterAsset, endPositionRotation, interactionGUID }); }
+            finally { _again = false; }
+            if (!__result) characterAsset.Data.Position = at;
+            Plugin.Log.LogInfo($"{characterAsset.GUID} was off the floor by {(near.position - at).magnitude:F2} m, path now {__result}");
+        }
+
+        private static readonly System.Reflection.MethodInfo Again = AccessTools.Method(typeof(UpdateCharacterActions), "GenerateCharacterPath");
+    }
+
     [HarmonyPatch(typeof(InteractionManager), nameof(InteractionManager.CancelInteractionFromQueue),
         typeof(ulong), typeof(ulong), typeof(ulong), typeof(bool), typeof(bool))]
     internal static class CancelPatch

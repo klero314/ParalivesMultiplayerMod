@@ -36,6 +36,43 @@ namespace ParalivesOnline
             log.RemoveColorStyleTags = log.LogCharacterActions = log.LogCharacterInteractions = true;
             LoggerData.LogForCharacterGuid.Add(Adult(Remote).GUID);
             LoggerData.LogForCharacterGuid.Add(Adult(HouseholdManager.Instance.CurrentHousehold).GUID);
+            if (Environment.GetEnvironmentVariable("PMP_TEST") == "orders")
+            {
+                StatusEffectManager.Instance.AddStatusEffectToCharacter(Adult(Remote), Settings.Get<StatusEffects>().AllStatusEffects.First(s => s.DisplayName == "FoodPoisoning").GUID, new AddStatusEffectData());   // or no doctor is offered
+                // the desk and its chair arrive in any order
+                var lot = HouseholdManager.Instance.CurrentPlayerHouseholdLots.Concat(LotManager.Instance.Lots).FirstOrDefault(l => ItemSync.IsReal(l) && l.LotItems.Any(i => i != null && i.ItemChairSlots.Any(s => s.Value != null && s.Value.gameObject.activeInHierarchy && s.Value.ItemInSlotInstanceID > 0 && ItemSync.Find(l.GUID, s.Value.ItemInSlotInstanceID) != null)));
+                if (lot == null) Report("chair-stays-at-desk", false, "no desk with a chair");
+                else foreach (bool deskFirst in new[] { true, false })
+                {
+                    var desk = lot.LotItems.First(i => i != null && i.ItemChairSlots.Any(s => s.Value != null && s.Value.gameObject.activeInHierarchy && s.Value.ItemInSlotInstanceID > 0 && ItemSync.Find(lot.GUID, s.Value.ItemInSlotInstanceID) != null));
+                    int deskId = desk.InstanceID, chairId = desk.ItemChairSlots.Values.First(s => s != null && s.gameObject.activeInHierarchy && s.ItemInSlotInstanceID > 0 && ItemSync.Find(lot.GUID, s.ItemInSlotInstanceID) != null).ItemInSlotInstanceID;
+                    var both = new[] { ItemManager.Instance.RootToAsset(desk), ItemManager.Instance.RootToAsset(ItemSync.Find(lot.GUID, chairId)) }.Select(i => JsonUtility.FromJson<AssetLotDataItem>(JsonUtility.ToJson(i))).ToList();
+                    ItemSync.Remove(lot.GUID, chairId); ItemSync.Remove(lot.GUID, deskId);
+                    yield return new WaitForSecondsRealtime(1);
+                    if (!deskFirst) both.Reverse();
+                    foreach (var data in both) ItemSync.Apply(lot.GUID, data);
+                    yield return new WaitForSecondsRealtime(2);
+                    var newDesk = ItemSync.Find(lot.GUID, deskId);
+                    var chair = ItemSync.Find(lot.GUID, chairId);
+                    Report("chair-stays-at-desk", chair != null && chair.ItemAttachedTo == newDesk && newDesk != null && newDesk.ItemsAttachedToThis.Contains(chair) && newDesk.ItemChairSlots.Values.Any(s => s != null && s.ItemInSlotInstanceID == chairId), $"{newDesk?.name}, desk first {deskFirst}, {chairId} {chair?.name} attached to {chair?.ItemAttachedTo?.name}, slots {string.Join(" ", newDesk?.ItemChairSlots.Select(s => s.Key + "=" + s.Value?.ItemInSlotInstanceID) ?? new string[0])}, sent {string.Join(" ", both.SelectMany(b => b.ItemChairSlots).Select(s => s.GUID + "=" + s.InstanceID))}");
+                }
+                // a place next to a floor from where no path begins
+                var walker = Adult(HouseholdManager.Instance.CurrentHousehold);
+                Vector3 home = walker.Data.Position, off = home;
+                int mask = PathfindingManager.GetCharacterNavmeshAreaMaskUsable(walker);
+                for (int i = 0; i < 400 && off == home; i++)
+                {
+                    var p0 = home + new Vector3(i % 20 - 10, 0, i / 20 - 10) * 0.7f;
+                    if (UnityEngine.AI.NavMesh.SamplePosition(p0, out var hit, 2.5f, mask) && (hit.position - p0).magnitude > 1f && PathfindingManager.Instance.GetCharacterPath(walker, p0, home).status != 0 && PathfindingManager.Instance.GetCharacterPath(walker, hit.position, home).status == 0) off = p0;
+                }
+                walker.Data.Position = off;
+                walker.Data.PathfindingData = new CharacterPathfindingData();
+                bool found = (bool)HarmonyLib.AccessTools.Method(typeof(UpdateCharacterActions), "GenerateCharacterPath").Invoke(new UpdateCharacterActions(), new object[] { walker, (home, Option<float>.None), 0UL });
+                Report("path-from-doorway", off != home && found, $"{(off - home).magnitude:F1} m away, moved {(walker.Data.Position - off).magnitude:F2} m");
+                walker.Data.Position = home;
+                walker.Data.PathfindingData = null;
+                yield break;
+            }
             while (!File.Exists(Flag)) yield return new WaitForSecondsRealtime(1);
             var before = Remote.Data.Characters.ToList();
             var mother = Adult(Remote);
@@ -92,6 +129,67 @@ namespace ParalivesOnline
         private static HashSet<int> Items() => new HashSet<int>(ItemManager.Instance.AllItems.Where(i => i != null).Select(i => i.InstanceID));
 
         private static void Stop(AssetCharacter c) { foreach (var q in c.Data.CurrentInteractionsInQueue.ToList()) InteractionManager.Instance.CancelInteractionFromQueue(c.GUID, q.GUID, q.InteractionSettingGUID, false); }
+
+        private static bool Offers(ulong group, ulong act) { var all = new List<ulong>(); Settings.Get<Interactions>().GetAllChildrenInteractionsOfGroup(all, group); return all.Contains(act); }
+
+        private static string Wants(ContextRequirement r) => r.MultipleRequirements?.Length > 0 ? $"{r.Type}({string.Join(", ", r.MultipleRequirements.Select(Wants))})" : ContextEvaluationManager.Instance.GetControlPanelDisplayName(r);
+
+        // The same orders over and over: none may be lost.
+        private static IEnumerator Orders(AssetCharacter me)
+        {
+            var all = Settings.Get<Interactions>();
+            int kept = 0;
+            ulong ill = Settings.Get<StatusEffects>().AllStatusEffects.First(s => s.DisplayName == "FoodPoisoning").GUID;
+            for (int i = 0; i < 40 && !me.Data.StatusEffectSaveData.Any(s => s.StatusEffectGUID == ill); i++) yield return new WaitForSecondsRealtime(0.5f);
+            foreach (string name in new[] { "StartGoToHealthcare", "LearnAboutMusic", "CryInShower", "UseShower" })
+            {
+                var act = all.AllInteractions.FirstOrDefault(i => i.DisplayName == name);
+                Plugin.Log.LogInfo($"DEFINED {name}: {(act == null ? "no" : JsonUtility.ToJson(act) + " ACTION " + JsonUtility.ToJson(Settings.Get<Actions>().GetActionByGUID(act.ActionGUID)))}");
+                if (act == null || name.Contains("Shower")) continue;
+                Stop(me);
+                var building = LotManager.Instance.Lots.FirstOrDefault(l => l.ImpostorObject != null && InteractionManager.Instance.GetFaillingInteractionUsabilityRule(act, l.ImpostorObject.GetComponent<ItemObjectRoot>(), -1, 0, me.GUID, 0, l.GUID).Count == 0);
+                var computer = LotManager.Instance.Lots.Where(ItemSync.IsReal).SelectMany(l => l.LotItems).FirstOrDefault(i => i != null && InteractionManager.Instance.GetItemInteractionGroup(i) is { } g && Offers(g.GUID, act.GUID) && InteractionManager.Instance.GetFaillingInteractionUsabilityRule(act, i, -1, 0, me.GUID, 0, i.LotPlacedOnGUID).Count == 0);
+                var target = name.Contains("Health") ? building?.ImpostorObject.GetComponent<ItemObjectRoot>() : computer;
+                if (target == null)
+                {
+                    var near = name.Contains("Health") ? LotManager.Instance.Lots.Where(l => l.ImpostorObject != null).Select(l => (l.ImpostorObject.GetComponent<ItemObjectRoot>(), l.GUID)) : LotManager.Instance.GetLotByGUID(me.LotHere()).LotItems.Where(i => i != null).Select(i => (i, me.LotHere()));
+                    var why = near.Select(n => string.Join("+", InteractionManager.Instance.GetFaillingInteractionUsabilityRule(act, n.Item1, -1, 0, me.GUID, 0, n.Item2).Select(x => x.Requirement?.Type + "/" + x.GreyedOutTooltip))).GroupBy(w => w).OrderBy(g => g.Key.Length);
+                    if (name.Contains("Health")) foreach (var rule in act.InteractionUsabilityRules) Plugin.Log.LogInfo("rule " + Wants(rule.Requirement));
+                    Report(name, false, "nothing here allows it: " + string.Join("; ", why.Take(4).Select(g => g.Count() + "x " + g.Key)));
+                    continue;
+                }
+                ulong lot = target.IsImpostorForLot != 0 ? target.IsImpostorForLot : target.LotPlacedOnGUID;
+                var to = target.IsImpostorForLot != 0 ? PathfindingManager.Instance.FindRandomPositionInLot(me, building, PathfindingManager.FindRandomPositionValidPositions.NearFrontSegment).position : target.transform.position;
+                InteractionManager.Instance.AddToInteractionQueueOfSelectedCharactersFromPlayerInput(0, act.GUID, new InteractionTarget { ItemInstanceID = target.InstanceID, WorldPosition = to, InventoryItemInstanceID = -1 }, lot);
+                bool ran = false;
+                var seen = new List<string>();
+                for (int i = 0; i < 40; i++)
+                {
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    foreach (var q in me.Data.CurrentInteractionsInQueue.Where(q => q.State == AssetCharacterDataInteractionState.Running))
+                    {
+                        ran |= q.InteractionSettingGUID == act.GUID || name.Contains("Health") && all.GetInteractionByGUID(q.InteractionSettingGUID)?.DisplayName == "GetCured";   // the first one only starts the others
+                        string step = all.GetInteractionByGUID(q.InteractionSettingGUID)?.DisplayName;
+                        if (!seen.Contains(step)) seen.Add(step);
+                    }
+                }
+                Report(name, ran, $"on {target.name}, did {string.Join(", ", seen)}, rabbit hole {me.Data.CurrentRabbitHole}");
+                Plugin.Log.LogInfo($"{name}: queue {string.Join(",", me.Data.CurrentInteractionsInQueue.Select(q => all.GetInteractionByGUID(q.InteractionSettingGUID)?.DisplayName + " " + q.State))}, at {me.Data.Position}");
+            }
+            // stopped at any point of a walk, the next order must still be done
+            for (int i = 0; i < 12; i++)
+            {
+                var use = Menu(me.GUID, i % 2 == 0 ? "PlumbingShower" : "^Bedding").First(m => m.no == "" && Regex.IsMatch(m.act.DisplayName, i % 2 == 0 ? "^UseShower$" : "^SleepInBed$"));
+                Stop(me);
+                InteractionManager.Instance.AddToInteractionQueueOfSelectedCharactersFromPlayerInput(0, use.act.GUID, new InteractionTarget { ItemInstanceID = use.item.InstanceID, WorldPosition = use.item.transform.position, InventoryItemInstanceID = -1 }, use.item.LotPlacedOnGUID);
+                yield return new WaitForSecondsRealtime(1.5f + i * 0.35f);
+                if (me.Data.CurrentInteractionsInQueue.Any(q => q.InteractionSettingGUID == use.act.GUID)) kept++;
+                else Plugin.Log.LogInfo($"{use.act.DisplayName} lost at {me.Data.Position}");
+            }
+            Report("interrupted-orders", kept == 12, $"{kept} of 12 kept");
+            yield return Do("shower", me, "PlumbingShower", "^UseShower$", 60, null, false);
+            Plugin.Log.LogInfo("TESTS DONE");
+        }
 
         // Gives the order and follows it until the queue is empty (or the time is up, then cancels it).
         private static IEnumerator Do(string name, AssetCharacter c, string itemPattern, string actPattern, int seconds, string need, bool makesItem)
@@ -188,6 +286,7 @@ namespace ParalivesOnline
             ParaTime.SetTimeSpeed(1);
             yield return new WaitForSecondsRealtime(3);
             Plugin.Log.LogInfo("needs: " + string.Join(" ", Needs(me).Select(n => $"{n.Key}={n.Value:F2}")));
+            if (Environment.GetEnvironmentVariable("PMP_TEST") == "orders") { yield return Orders(me); yield break; }
             if (Environment.GetEnvironmentVariable("PMP_TEST") != "birth")
             {
             if (Environment.GetEnvironmentVariable("PMP_TEST") != "cook")

@@ -126,6 +126,24 @@ namespace ParalivesOnline
         private readonly List<string> _now = new List<string>(), _before = new List<string>();
         public static void Did(string what) { if (On && _me?._live == true && _me._now.Count < 40) _me._now.Add(what); }
 
+        // Time and memory each part of the mod takes: using (BetaReport.Part("items")) { ... }
+        public readonly struct Timed : IDisposable
+        {
+            private readonly string _part; private readonly long _from, _heap;
+            public Timed(string part) { _part = part; _from = System.Diagnostics.Stopwatch.GetTimestamp(); _heap = GC.GetTotalMemory(false); }
+            public void Dispose()
+            {
+                if (_part == null || _me == null) return;
+                double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - _from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                _me._parts.TryGetValue(_part, out var p);
+                _me._parts[_part] = (p.ms + ms, Math.Max(p.worst, ms), p.kb + Math.Max(0, GC.GetTotalMemory(false) - _heap) / 1024);
+                if (ms > 8) Did($"{_part} {ms:F0} ms");
+            }
+        }
+        public static Timed Part(string part) => On ? new Timed(part) : default;
+        private readonly Dictionary<string, (double ms, double worst, long kb)> _parts = new Dictionary<string, (double, double, long)>();
+        private int _collections, _collected;
+
         // ---------- errors ----------
 
         private class Repeat { public int Id, Count, Written = 1; }
@@ -172,7 +190,11 @@ namespace ParalivesOnline
             _frames++;
             _worst = Mathf.Max(_worst, dt);
             if (dt > 0.1f) _hitches++;
-            if (dt > 0.1f && SavedGameManager.Instance.IsGameLoaded) Write("hitch", new { ms = Mathf.RoundToInt(dt * 1000), after = string.Join(", ", _before.Concat(_now)) });
+            int collections = GC.CollectionCount(0);
+            bool gc = collections != _collections;
+            _collections = collections;
+            if (gc) _collected++;
+            if (dt > 0.1f && SavedGameManager.Instance.IsGameLoaded) Write("hitch", new { ms = Mathf.RoundToInt(dt * 1000), gc, after = string.Join(", ", _before.Concat(_now)) });
             _before.Clear(); _before.AddRange(_now); _now.Clear();
             if (now < _nextPerf) return;
             if (_nextPerf > 0 && SavedGameManager.Instance.IsGameLoaded)
@@ -181,22 +203,43 @@ namespace ParalivesOnline
                     fps = Mathf.RoundToInt(_frames / Mathf.Max(0.001f, now - _perfFrom)), worstMs = Mathf.RoundToInt(_worst * 1000), hitches = _hitches, heapMb = GC.GetTotalMemory(false) / 1048576,
                     gapMs = Mathf.RoundToInt(_snapshotGap * 1000), backlog = Session.IsHost ? Session.Instance.Peers.Select(p => p.Backlog).DefaultIfEmpty().Max() : Session.Instance.Server.Backlog,
                     sentKb = Peer.BytesSent / 1024, players = Session.IsHost ? Session.Instance.Peers.Count(p => p.Ready) + 1 : 0, items = ItemManager.Instance.AllItems.Count,
-                    characters = CharacterManager.Instance.Characters.Count, minutes = (int)ParaTime.TotalMinutes, speed = ParaTime.IsPaused ? 0 : ParaTime.TimeSpeedIndex + 1,
+                    characters = CharacterManager.Instance.Characters.Count, minutes = (int)ParaTime.TotalMinutes, speed = ParaTime.IsPaused ? 0 : ParaTime.TimeSpeedIndex + 1, gcs = _collected,
+                    parts = _parts.ToDictionary(p => p.Key, p => $"{p.Value.ms:F0} ms, worst {p.Value.worst:F0}, {p.Value.kb} KB"),
                 });
+            _parts.Clear(); _collected = 0;
             WriteRepeats();
             _nextPerf = now + 10; _perfFrom = now; _frames = _hitches = 0; _worst = _snapshotGap = 0;
         }
 
         // ---------- host: what becomes of each order ----------
 
-        private class Tracked { public Peer Guest; public string Name; public ulong Character; public float Since, StartedAt; public bool Cancelled; public string Last = "never queued"; }
+        private class Tracked { public Peer Guest; public string Name; public ulong Character; public float Since, StartedAt; public bool Cancelled; public string Last = "never queued", Why; }
         private readonly Dictionary<ulong, Tracked> _orders = new Dictionary<ulong, Tracked>();
 
         public static void Ordered(ulong order, ulong setting, IReadOnlyList<ulong> characters, Peer guest)
         {
             if (_me?._live != true || order == 0 || characters.Count == 0) return;
             var unit = Settings.Get<Interactions>().GetInteractionByGUID(setting);
-            _me._orders[order] = new Tracked { Guest = guest, Name = (unit?.DisplayName ?? setting.ToString()) + (unit?.IsInstant == true ? " (instant)" : ""), Character = characters[0], Since = Time.realtimeSinceStartup };
+            _me._orders[order] = new Tracked { Why = _refused.character == characters[0] && UnityEngine.Time.frameCount == _refused.frame ? _refused.why : null, Guest = guest, Name = (unit?.DisplayName ?? setting.ToString()) + (unit?.IsInstant == true ? " (instant)" : ""), Character = characters[0], Since = Time.realtimeSinceStartup };
+        }
+
+        // Why the game would not do it, in the words of its own log.
+        private static (ulong character, int frame, string why) _refused;
+
+        [HarmonyPatch(typeof(InteractionManager), nameof(InteractionManager.CanCharacterDoInteraction))]
+        private static class Refused
+        {
+            private static void Prefix(ref LogStringBuilder logStringBuilder) { if (On && _me?._live == true && Session.IsHost && _me._orders.Count + _me._guests.Count > 0) logStringBuilder ??= new LogStringBuilder(); }
+
+            private static void Postfix(InteractionUnit interactionUnit, InteractionRequirementsCheckData checkData, CanCharacterDoInteractionState state, LogStringBuilder logStringBuilder, bool __result)
+            {
+                if (__result || !On || _me?._live != true || logStringBuilder == null || !Session.IsHost) return;
+                var waiting = _me._orders.Values.FirstOrDefault(o => o.Character == checkData.CharacterGUID && o.StartedAt == 0);
+                if (waiting == null && state != CanCharacterDoInteractionState.QueuingInteraction) return;
+                string why = Cut(Regex.Replace(Regex.Replace(logStringBuilder.ToString(), "<[^>]*>", ""), @"\s+", " ").Trim(), 400);
+                _refused = (checkData.CharacterGUID, UnityEngine.Time.frameCount, why);
+                if (waiting != null) waiting.Why = $"{state} {interactionUnit.DisplayName}: {why}";
+            }
         }
 
         public static void CancelledByPlayer(ulong order) { if (_me != null && _me._orders.TryGetValue(order, out var o)) o.Cancelled = true; }
@@ -223,7 +266,7 @@ namespace ParalivesOnline
         private void Finish(ulong order, Tracked o, string last)
         {
             float now = Time.realtimeSinceStartup;
-            Write("order", new { who = o.Guest != null ? "guest" : "host", name = o.Name, started = o.StartedAt > 0, cancelled = o.Cancelled, last, waited = Round((o.StartedAt > 0 ? o.StartedAt : now) - o.Since), ran = Round(o.StartedAt > 0 ? now - o.StartedAt : 0), character = o.Character.ToString() });
+            Write("order", new { who = o.Guest != null ? "guest" : "host", name = o.Name, started = o.StartedAt > 0, cancelled = o.Cancelled, last, why = o.Why, waited = Round((o.StartedAt > 0 ? o.StartedAt : now) - o.Since), ran = Round(o.StartedAt > 0 ? now - o.StartedAt : 0), character = o.Character.ToString() });
             _orders.Remove(order);
         }
 

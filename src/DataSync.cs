@@ -76,35 +76,47 @@ namespace ParalivesOnline
             }
         }
 
-        public static Dictionary<string, string> Read(Kind kind, ulong guid)
+        private static readonly List<AssetCharacterDataInteraction> NoQueue = new List<AssetCharacterDataInteraction>();
+        private static readonly List<AssetCharacterMemoryLogSaveData> NoMemories = new List<AssetCharacterMemoryLogSaveData>();
+
+        // The memory log is most of a character, so it is left out (empty) unless asked for.
+        public static Dictionary<string, string> Read(Kind kind, ulong guid, Dictionary<string, string> known = null, bool memories = false)
         {
             object target = Target(kind, guid);
             if (target == null) return null;
             if (target is AssetLotData lot)
                 target = new LotFields { Bills = lot.Bills, MailboxLetters = lot.MailboxLetters, MasterStates = lot.MasterStates, TimePurchased = lot.TimePurchased };
-            return Fields.Split(JsonUtility.ToJson(target));
+            if (!(target is AssetCharacterData c)) return Fields.Split(JsonUtility.ToJson(target), known);
+            var (queue, log) = (c.CurrentInteractionsInQueue, c.MemoryLogSaveData);
+            c.CurrentInteractionsInQueue = NoQueue;   // travels in the snapshot
+            if (!memories) c.MemoryLogSaveData = NoMemories;
+            try { return Fields.Split(JsonUtility.ToJson(c), known); }
+            finally { c.CurrentInteractionsInQueue = queue; c.MemoryLogSaveData = log; }
         }
 
         // ---------- host ----------
 
         private static int _next;
         private static float _nextHousehold, _nextOther;
+        private static readonly Queue<(Kind, ulong)> Turn = new Queue<(Kind, ulong)>();   // one per frame, so no frame is long
+        private static readonly Dictionary<(Kind, ulong), Dictionary<string, string>> LastRead = new Dictionary<(Kind, ulong), Dictionary<string, string>>();
 
         public static void HostTick(List<Peer> peers)
         {
-            if (Time.unscaledTime >= _nextHousehold)
+            if (Turn.Count == 0 && Time.unscaledTime >= _nextHousehold)
             {
                 _nextHousehold = Time.unscaledTime + 0.5f;
                 foreach (ulong household in Session.Instance.PlayerHouseholds.ToList())
                 {
                     var asset = HouseholdManager.Instance.GetHouseholdByGUID(household);
                     if (asset == null) continue;
-                    Publish(peers, Kind.Household, asset.GUID, false);
-                    foreach (ulong c in asset.Data.Characters) Publish(peers, Kind.Character, c, false);
-                    foreach (ulong lot in asset.Data.OwnedLots) Publish(peers, Kind.Lot, lot, false);
+                    Turn.Enqueue((Kind.Household, asset.GUID));
+                    foreach (ulong c in asset.Data.Characters) Turn.Enqueue((Kind.Character, c));
+                    foreach (ulong lot in asset.Data.OwnedLots) Turn.Enqueue((Kind.Lot, lot));
                 }
-                Publish(peers, Kind.World, 0, false);
+                Turn.Enqueue((Kind.World, 0));
             }
+            if (Turn.Count > 0) { var (kind, guid) = Turn.Dequeue(); Publish(peers, kind, guid, false); }
             if (Time.unscaledTime >= _nextOther)
             {
                 _nextOther = Time.unscaledTime + 0.1f;
@@ -120,8 +132,11 @@ namespace ParalivesOnline
         // The memory log is large and grows every frame, so it only goes out with the slow round (complete = true).
         public static void Publish(IEnumerable<Peer> peers, Kind kind, ulong guid, bool complete)
         {
-            var now = Read(kind, guid);
+            LastRead.TryGetValue((kind, guid), out var known);
+            complete &= kind == Kind.Character && peers.Any(p => Session.Owns(p, guid));
+            var now = Read(kind, guid, known, complete);
             if (now == null) return;
+            LastRead[(kind, guid)] = now;
             // The game strikes unknown characters off its family for good, so a newborn has to get there before the list that names it.
             var members = kind == Kind.Household ? HouseholdManager.Instance.GetHouseholdByGUID(guid).Data.Characters.Where(c => CharacterManager.Instance.GetCharacterByGUID(c) != null).ToList() : null;
             foreach (var peer in peers)
@@ -164,7 +179,7 @@ namespace ParalivesOnline
         private static readonly Dictionary<(Kind, ulong), Dictionary<string, string>> Base = new Dictionary<(Kind, ulong), Dictionary<string, string>>();
         private static float _nextEdit;
 
-        public static void Reset() { Base.Clear(); Edits = 0; _styled = false; }
+        public static void Reset() { Base.Clear(); Unread.Clear(); Edits = 0; _styled = false; }
 
         private static IEnumerable<(Kind, ulong)> Mine()
         {
@@ -176,20 +191,38 @@ namespace ParalivesOnline
             foreach (ulong lot in household.Data.OwnedLots) yield return (Kind.Lot, lot);
         }
 
+        private static readonly Queue<(Kind, ulong)> Unread = new Queue<(Kind, ulong)>();   // one per frame, so no frame is long
+
         public static void ClientTick()
         {
-            if (Time.unscaledTime < _nextEdit) return;
-            _nextEdit = Time.unscaledTime + 0.5f;
-            SendEdits();
+            LookForStyling();
+            if (Unread.Count == 0)
+            {
+                if (Time.unscaledTime < _nextEdit) return;
+                _nextEdit = Time.unscaledTime + 0.5f;
+                foreach (var mine in Mine()) Unread.Enqueue(mine);
+            }
+            if (Unread.Count == 0) return;
+            var (kind, guid) = Unread.Dequeue();
+            SendEdits(kind, guid);
+            if (Unread.Count == 0) _styled &= Styling;
+        }
+
+        private static bool Styling => PlayerManager.Instance.Players[0].State == GameStates.CharacterCreator || UI.Get<UICharacterOutfits>(0).IsVisible;
+        private static void LookForStyling()
+        {
+            if (!Styling || _styled) return;
+            _styled = true;
+            Unread.Clear();   // a round that began before would forget it
         }
 
         // The client simulates nothing, so a difference with the last known host value was made by the player.
         public static void SendEdits()
         {
-            bool creator = PlayerManager.Instance.Players[0].State == GameStates.CharacterCreator, outfits = UI.Get<UICharacterOutfits>(0).IsVisible;
-            _styled |= creator || outfits;
+            LookForStyling();
             foreach (var (kind, guid) in Mine().ToList()) SendEdits(kind, guid);
-            if (!creator) _styled = outfits;
+            Unread.Clear();
+            _styled &= Styling;
         }
 
         // Looks are only sent if the player had a window open to change them. The game also fills them in by itself (a baby's clothes, genetics)
@@ -217,7 +250,8 @@ namespace ParalivesOnline
 
         private static Dictionary<string, string> Editable(Kind kind, ulong guid)
         {
-            var now = Read(kind, guid);
+            Base.TryGetValue((kind, guid), out var known);
+            var now = Read(kind, guid, known);
             if (kind == Kind.Visual) { now?.Remove("CharacterHeight"); now?.Remove("HasComputedCharacterHeightOnce"); }   // each side measures its own model
             return now == null || FromClient[kind] == null ? now : now.Where(f => FromClient[kind].Contains(f.Key)).ToDictionary(f => f.Key, f => f.Value);
         }
@@ -232,7 +266,7 @@ namespace ParalivesOnline
             var fields = Fields.Split(r.ReadText());
             object target = Target(kind, guid);
             if (target == null) return;
-            bool mine = Mine().Contains((kind, guid));
+            bool mine = Mine().Contains((kind, guid)) && (FromClient[kind] == null || fields.Keys.Any(FromClient[kind].Contains));   // needs and the like: nothing of the player's to look after
             if (kind == Kind.Visual && mine && PlayerManager.Instance.Players[0].State == GameStates.CharacterCreator) return;
             if (kind == Kind.Visual)
             {

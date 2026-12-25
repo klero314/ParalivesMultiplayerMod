@@ -14,7 +14,8 @@ namespace ParalivesOnline
     // JsonUtility.FromJsonOverwrite leaves fields missing from the text untouched.
     public static class Fields
     {
-        public static Dictionary<string, string> Split(string json)
+        // Values equal to the known ones reuse those strings: this runs all the time and garbage makes the picture stop.
+        public static Dictionary<string, string> Split(string json, Dictionary<string, string> known = null)
         {
             var fields = new Dictionary<string, string>();
             int i = 1;
@@ -34,7 +35,7 @@ namespace ParalivesOnline
                     else if (c == '}' || c == ']') { if (depth-- == 0) break; }
                     else if (c == ',' && depth == 0) break;
                 }
-                fields[key] = json.Substring(start, at - start);
+                fields[key] = known != null && known.TryGetValue(key, out string old) && old.Length == at - start && string.CompareOrdinal(json, start, old, 0, old.Length) == 0 ? old : json.Substring(start, at - start);
                 i = at;
             }
             return fields;
