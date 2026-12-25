@@ -23,9 +23,13 @@ namespace ParalivesOnline
         private class Known { public string Structure; public Dictionary<int, string> Items; }
 
         private static readonly Dictionary<ulong, Known> Last = new Dictionary<ulong, Known>();
+        public static bool AlwaysRebuild;   // for the tests
         private static (int, int) _seen;
         private static bool _pending, _wasBuilding;
         private static float _stillSince;
+
+        // The brush, the hammer, mouldings... are separate modes for the game.
+        public static bool Building => PlayerManager.Instance.Players[0].State is not (GameStates.LiveMode or GameStates.CharacterCreator or GameStates.PrefabEditor or GameStates.Photo);
 
         public static void Reset() { Last.Clear(); _pending = _wasBuilding = false; }
 
@@ -50,7 +54,7 @@ namespace ParalivesOnline
         public static void Tick()
         {
             var player = PlayerManager.Instance.Players[0];
-            bool building = player.State == GameStates.BuildMode;
+            bool building = Building;
             if (building && !_wasBuilding)
             {
                 foreach (var lot in MyLots()) Last[lot.GUID] = Capture(lot);
@@ -117,9 +121,55 @@ namespace ParalivesOnline
                     p.SendChange(Msg.Lot, w => { w.Write(guid); w.WriteText(structure); w.Write(0); w.Write(0); });
         }
 
+        // The same walls and floors without their paint, one text for each. Every machine lists them in its own order, and keeps corners no wall uses any more.
+        private static HashSet<string> Shape(string structure)
+        {
+            var s = JsonUtility.FromJson<Structure>(structure);
+            foreach (var p in s.Zones.SelectMany(z => z.ZonePlatforms)) { p.Colors = null; p.ParaMaterialGUID = 0; p.FloorOrientation = 0; }
+            foreach (var w in s.Walls.SelectMany(w => w.WallSections)) { w.ColorsSideA = w.ColorsSideB = w.FenceColors = null; w.ParaMaterialGUIDA = w.ParaMaterialGUIDB = 0; }
+            foreach (var z in s.Zones) { z.AveragePosition = default; z.SurfaceArea = 0; }   // worked out by each machine
+            foreach (var z in s.Zones) z.ZonePlatforms = z.ZonePlatforms.OrderBy(p => p.InstanceID).ToList();
+            foreach (var w in s.Walls) w.WallSections = w.WallSections.OrderBy(p => p.InstanceID).ToList();
+            var corners = new HashSet<int>(s.Walls.SelectMany(w => new[] { w.NodeAInstanceID, w.NodeBInstanceID }));
+            return new HashSet<string>(s.Nodes.Where(n => corners.Contains(n.InstanceID)).Select(n => JsonUtility.ToJson(n)).Concat(s.Walls.Select(w => JsonUtility.ToJson(w))).Concat(s.Zones.Select(z => JsonUtility.ToJson(z)))
+                .Append($"{s.LayerOffset} {s.MinimumLayer}"));
+        }
+
+        // The lot's own lists of pieces are only good while it loads.
+        public static Dictionary<int, ZoneWallPlatformObject> Floors(AssetLot lot) => ZoneManager.Instance.GetLotZones(lot.GUID).OfType<ZoneWallObject>().SelectMany(z => z.Platforms).Where(p => p != null).GroupBy(p => p.InstanceID).ToDictionary(g => g.Key, g => g.First());
+        public static Dictionary<int, SegmentWallSectionObject> Walls(AssetLot lot) => SegmentManager.Instance.GetLotSegments(lot.GUID).OfType<SegmentWallObject>().SelectMany(w => w.WallSections).Where(w => w != null).GroupBy(w => w.InstanceID).ToDictionary(g => g.Key, g => g.First());
+
+        // Only paint changed: the house stays up, with whoever is sleeping or cooking in it.
+        private static void Repaint(AssetLot lot, Structure s)
+        {
+            var floors = Floors(lot); var walls = Walls(lot);
+            foreach (var p in s.Zones.SelectMany(z => z.ZonePlatforms))
+            {
+                if (!floors.TryGetValue(p.InstanceID, out var floor)) continue;
+                floor.SurfaceGUID = p.ParaMaterialGUID; floor.Colors = p.Colors; floor.FloorOrientation = p.FloorOrientation;
+                ZoneManager.Instance.DirtyPlatformMaterials.AddUnique(floor);
+            }
+            foreach (var w in s.Walls.SelectMany(w => w.WallSections))
+            {
+                if (!walls.TryGetValue(w.InstanceID, out var wall)) continue;
+                wall.SurfaceSideAGUID = w.ParaMaterialGUIDA; wall.ColorsSideA = w.ColorsSideA;
+                wall.SurfaceSideBGUID = w.ParaMaterialGUIDB; wall.ColorsSideB = w.ColorsSideB;
+                wall.FenceColors = w.FenceColors;
+                SegmentManager.Instance.DirtyMaterials.AddUnique(wall.Wall);
+            }
+            lot.IsSaveDirty = lot.IsImpostorDirty = true;
+            Plugin.Log.LogInfo($"lot {lot.GUID} repainted");
+        }
+
         private static void Rebuild(AssetLot lot, Structure s)
         {
             bool real = ItemSync.IsReal(lot);
+            if (real)
+            {
+                var here = Shape(ReadStructure(lot)); var there = Shape(JsonUtility.ToJson(s));
+                if (here.SetEquals(there) && !AlwaysRebuild) { Repaint(lot, s); return; }
+                Plugin.Log.LogInfo($"lot {lot.GUID} rebuilt: {here.Except(there).Count()} pieces out, {there.Except(here).Count()} in, like {here.Except(there).FirstOrDefault()} -> {there.Except(here).FirstOrDefault()}");
+            }
             var standing = CharacterManager.Instance.Characters.Where(c => c.IsVisualLoaded && LotManager.Instance.GetLotFromPosition(c.Data.Position) == lot.GUID)
                 .Select(c => (c.Data, c.Data.Position, c.Data.Rotation)).ToList();
             if (real)
@@ -132,7 +182,12 @@ namespace ParalivesOnline
             lot.IsSaveDirty = lot.IsImpostorDirty = true;
             if (!real) return;
             Settling.Until[lot.GUID] = Time.unscaledTime + 5f;
+            SegmentManager.Instance.ChangedWallHeightWaitFrames = 2;
             LotManager.Instance.LoadLot(lot, false, default, true);
+            // Outside a loading screen the game works out floor heights and draws walls only for the houses of its own family.
+            Physics.SyncTransforms();
+            ZoneManager.Instance.UpdateZonesForLot(lot, false);
+            LotManager.Instance.RefreshClustersForLot(lot);
             foreach (var (data, position, rotation) in standing) { data.Position = position; data.Rotation = rotation; }
         }
     }
@@ -147,7 +202,7 @@ namespace ParalivesOnline
         private static bool Prefix(MessageDeleteItem message)
         {
             // Outside build mode the game itself sells what lost its support. On a client that is the host's call, and so is the money.
-            if (Session.IsClient && message.CombineWithLastUndoRedo && PlayerManager.Instance.Players[0].State != GameStates.BuildMode) return false;
+            if (Session.IsClient && message.CombineWithLastUndoRedo && !LotSync.Building) return false;
             var item = message.ItemToDelete;
             if (item == null || !Until.TryGetValue(item.LotPlacedOnGUID, out float until) || Time.unscaledTime > until) return true;
             if (item.FloorPlacedOn != null) ItemManager.Instance.ItemOnFloorInitialize.AddUnique(item);   // the check had cleared its placement

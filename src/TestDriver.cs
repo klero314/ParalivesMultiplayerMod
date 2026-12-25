@@ -43,6 +43,7 @@ namespace ParalivesOnline
             if (Environment.GetEnvironmentVariable("PMP_TEST") is "home" or "cook" or "birth") StartCoroutine(HomeTest.Host());
             else if (Environment.GetEnvironmentVariable("PMP_TEST") == "misc") StartCoroutine(MiscTest.Host());
             else if (Environment.GetEnvironmentVariable("PMP_TEST") == "see") StartCoroutine(SeeTest.Host());
+            else if (Environment.GetEnvironmentVariable("PMP_TEST") == "life") StartCoroutine(LifeTest.Host());
             else StartCoroutine(SelfTest.SteamLoop());
         }
 

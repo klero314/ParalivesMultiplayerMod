@@ -15,7 +15,7 @@ namespace ParalivesOnline
     // resulting state and let the game's own view systems draw it. Clients only send orders.
     public class Session : MonoBehaviour
     {
-        public const int Protocol = 5;
+        public const int Protocol = 6;
         public const int MaxPlayers = 4;
         private const float SnapshotInterval = 0.1f;
         public static readonly string GameBuild = typeof(AssetCharacter).Module.ModuleVersionId.ToString();   // Application.version barely changes between patches
@@ -174,6 +174,7 @@ namespace ParalivesOnline
                     break;
 
                 case Msg.Picked: Pickers.Answer(peer, r); break;
+                case Msg.Travel: Travel.Receive(peer, r); break;
                 case Msg.Report: BetaReport.Receive(peer, r); break;
                 case Msg.View: { bool looking = r.ReadBoolean(); var at = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); peer.View = looking ? at : (Vector3?)null; } break;
 
@@ -236,14 +237,17 @@ namespace ParalivesOnline
         public static void KeepLotLoaded(ulong lotGuid)
         {
             var lot = LotManager.Instance.GetLotByGUID(lotGuid);
-            if (lot != null) LotManager.Instance.ReplaceImpostorWithRealLot(lot, true);
+            if (lot == null) return;
+            // Already on its way (the guest's own house when joining): asking again would build it twice, one on top of the other.
+            if (lot.LoadingFromImpostor) SavedGameManager.Instance.VisitedLots.AddUnique(lotGuid);
+            else LotManager.Instance.ReplaceImpostorWithRealLot(lot, true);
         }
 
         private void BroadcastSnapshot()
         {
             var characters = CharacterManager.Instance.Characters.Where(c => !c.IsDummy).ToList();
             var households = PlayerHouseholds.ToList();
-            var queues = characters.Select(c => CharacterState.SerializeQueue(c.Data)).ToList();
+            var queues = characters.Select(c => CharacterState.SerializeQueue(c)).ToList();
             foreach (var peer in Peers)
             {
                 if (!peer.Ready || peer.Backlog > 5) continue;   // never pile up stale snapshots on a slow link

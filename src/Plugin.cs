@@ -9,7 +9,7 @@ namespace ParalivesOnline
     [BepInPlugin("paralives.online", "Paralives Online", Version)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Version = "0.2.1";
+        public const string Version = "0.2.2";
         internal static ManualLogSource Log;
         public static bool Testing => DataPathPatch.Override != null && TestDriver.Mode != null;
 

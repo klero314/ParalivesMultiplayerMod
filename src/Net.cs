@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace ParalivesOnline
 {
-    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report, Pick, Picked, View }
+    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report, Pick, Picked, View, Travel }
 
     public interface IPipe
     {

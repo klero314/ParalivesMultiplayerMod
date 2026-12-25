@@ -21,6 +21,7 @@ Abre dos copias del juego. La ventana **host** es tuya; la **client** la maneja 
 | `-HostAuto -Test birth` | Un parto de gemelos en el hogar del invitado |
 | `-HostAuto -Test misc` | Invitar, adoptar y vender la casa, como invitado |
 | `-HostAuto -Test see` | Que los jugadores se vean siempre y los vecinos caminen con animación |
+| `-HostAuto -Test life` | Buscar trabajo y usar el teléfono, pintar la casa, dormir y viajar con el mapa, como invitado |
 | `-HostAuto -Test beta` | Provoca fallos para comprobar que el informe de la beta los recoge |
 | `-HostAuto -Test card` | Solo la prueba de conversar y jugar una carta |
 | `-House same` | El bot vive en tu misma casa |

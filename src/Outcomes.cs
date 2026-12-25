@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 
 namespace ParalivesOnline
@@ -17,7 +18,27 @@ namespace ParalivesOnline
             "OpenMuseumDonationProcessor", "OpenOccupationOffersUIProcessor", "OpenOfferedRequestsProcessor",
             "OpenSplitHouseholdUIFromTogetherCardProcessor", "PlayStoryboardAssignedToItemProcessor", "SeeItemsInContainerProcessor", "SetBuildModeOverlayProcessor",
             "ShowFloatingTextProcessor", "ZoomToLotProcessor", "CallMessageProcessor",
+            "CameraShakeProcessor", "UnselectAllCharactersExceptUserAndTargetProcessor",
         };
+
+        // Only change what is seen: everybody plays them along with the animation.
+        private static readonly HashSet<string> OnlySeen = new HashSet<string>
+        {
+            nameof(AnimateItemProcessor), nameof(StartAudioContainerBasedOnSkinProcessor),
+        };
+
+        // Memories and needs reach their effects without going through ProcessOutcome: looking for a job by phone opened the offers on the host's screen.
+        [HarmonyPatch]
+        private static class FromMemories
+        {
+            private static IEnumerable<MethodBase> TargetMethods() => new[] { "Process", "ExecuteLogicOnOtherCharacter" }.Select(n => (MethodBase)AccessTools.Method(typeof(BrainLogicManager), n));
+
+            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) =>
+                code.MethodReplacer(AccessTools.Method(typeof(OutcomeProcessor), nameof(OutcomeProcessor.Process)), AccessTools.Method(typeof(FromMemories), nameof(Run)));
+
+            private static OutcomeResult Run(OutcomeProcessor processor, Outcome outcome, OutcomeData data) =>
+                Session.IsHost ? OutcomeManager.Instance.ProcessOutcome(outcome, data) : processor.Process(outcome, data);
+        }
 
         private static Peer _from;        // host: the player whose request is being carried out
         public static int Preview;        // client: > 0 while showing a result locally
@@ -34,7 +55,7 @@ namespace ParalivesOnline
                 if (!Session.Active) return true;
                 var processor = OutcomeManager.Instance.GetProcessor(outcome);
                 if (processor == null) return true;
-                bool window = OpensWindow.Contains(processor.GetType().Name);
+                bool window = OpensWindow.Contains(processor.GetType().Name) || processor is FastTravelProcessor && Travel.NeedsMap(outcome);
                 if (Session.IsHost)
                 {
                     var screen = _from ?? Session.Instance.ScreenFor(data);
@@ -50,7 +71,7 @@ namespace ParalivesOnline
                     return true;
                 }
                 if (Preview > 0) return true;
-                if (InAnimation) return false;
+                if (InAnimation) return OnlySeen.Contains(processor.GetType().Name);
                 if (window) return true;
                 DataSync.SendEdits();
                 Send(Session.Instance.Server, outcome, data);

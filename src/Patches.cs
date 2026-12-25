@@ -136,6 +136,16 @@ namespace ParalivesOnline
         private static void Postfix(ref bool __result) => __result |= Panel.Typing;
     }
 
+    // The game stops drawing small things from a few metres away, depending on the detail setting: phones looked invisible in the hand.
+    [HarmonyPatch(typeof(UpdateDirtyLODGroupsItem), nameof(UpdateDirtyLODGroupsItem.Update))]
+    internal static class HeldItemsPatch
+    {
+        private static void Prefix(out List<ItemLODGroup> __state) =>
+            __state = ItemManager.Instance.DirtyItemLODGroups.Where(g => g != null && g.Item?.Root != null && g.Item.Root.CharacterHoldingGUID != 0 && g.Item.Root.LotPlacedOnGUID == 0).ToList();
+
+        private static void Postfix(List<ItemLODGroup> __state) => __state.ForEach(g => { if (g.LodGroup != null) g.LodGroup.ForceLOD(0); });
+    }
+
     // One player's open window must not freeze everybody.
     [HarmonyPatch(typeof(UIManager), nameof(UIManager.HasWindowForcingTimePause))]
     internal static class WindowPausePatch

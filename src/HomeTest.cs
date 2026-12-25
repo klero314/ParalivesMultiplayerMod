@@ -138,6 +138,8 @@ namespace ParalivesOnline
                 }
                 idle = ran && queue.All(q => q.IsFromAnyAutonomy) ? idle + 1 : 0;
             }
+            foreach (var q in c.Data.CurrentInteractionsInQueue.Where(q => q.InteractionSettingGUID == act.GUID))
+                Plugin.Log.LogInfo($"{name} still at {string.Join(" > ", q.CurrentActionList.Select((x, n) => (n == q.CurrentActionListIndex ? "*" : "") + Settings.Get<Actions>().GetActionByGUID(x.ActionSettingGUID)?.DisplayName + " " + x.State))}, item {q.ItemInstanceID}, {q.UsedItem}, at {c.Data.Position}");
             Stop(c);
             yield return new WaitForSecondsRealtime(4);
             var after = Needs(c);

@@ -40,6 +40,15 @@ namespace ParalivesOnline
                 Ask(characters, options, "", chosen => userSelectedCharactersCallback(chosen, townAutonomyRule, lotGUID, notificationNormalGUID, notificationErrorGUID));
         }
 
+        // The target of a wish: the game asks for a click on somebody, a remote player gets the list of those around.
+        [HarmonyPatch(typeof(UICharacters), nameof(UICharacters.SetCharacterSelectionModeFromBrainLogic))]
+        private static class Wish
+        {
+            private static bool Prefix(List<ulong> charactersThatCannotBeSelected, UICharacters.SelectCharacter callback, UICharacters.CancelSelectCharacter cancelCallback) =>
+                Ask(CharacterManager.Instance.Characters.Where(c => !c.IsDummy && c.IsVisualLoaded && !charactersThatCannotBeSelected.Contains(c.GUID)).ToList(), UISelectCharactersOptions.SingleSelection, "",
+                    chosen => { if (chosen.FirstOrDefault() is AssetCharacter c) callback(c.GUID); else cancelCallback(); });
+        }
+
         // The outcomes show the window before filling it in. The host may have it open for something else.
         [HarmonyPatch(typeof(UIContainer), nameof(UIContainer.Show))]
         private static class Window
