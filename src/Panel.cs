@@ -91,7 +91,7 @@ namespace ParalivesOnline
         }
 
         // English text is the key; players on a Spanish system see the translation.
-        private static string T(string english) =>
+        internal static string T(string english) =>
             Application.systemLanguage == SystemLanguage.Spanish && Spanish.TryGetValue(english, out string s) ? s : english;
 
         private static readonly System.Collections.Generic.Dictionary<string, string> Spanish = new System.Collections.Generic.Dictionary<string, string>
@@ -101,6 +101,8 @@ namespace ParalivesOnline
             ["Open the reports folder"] = "Abrir la carpeta de informes",
             ["Beta: something wrong or to improve?"] = "Beta: ¿algo va mal o se puede mejorar?",
             ["Send note with a picture"] = "Enviar nota con una foto",
+            ["Player"] = "Jugador",
+            ["Press Enter to chat"] = "Pulsa Enter para chatear",
             ["Kick"] = "Expulsar",
             ["joining"] = "entrando",
             ["Invite friends (Steam)"] = "Invitar amigos (Steam)",

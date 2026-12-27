@@ -13,7 +13,7 @@ namespace ParalivesOnline
     // Checks the bot runs while connected. Results appear in the log as "TEST name PASS|FAIL".
     public static class SelfTest
     {
-        private static void Report(string name, bool ok, string detail = "") => Plugin.Log.LogInfo($"TEST {name} {(ok ? "PASS" : "FAIL")} {detail}");
+        internal static void Report(string name, bool ok, string detail = "") => Plugin.Log.LogInfo($"TEST {name} {(ok ? "PASS" : "FAIL")} {detail}");
 
         public static void Offline()
         {

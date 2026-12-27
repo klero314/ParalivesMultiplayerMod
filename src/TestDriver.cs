@@ -37,7 +37,7 @@ namespace ParalivesOnline
                 LotManager.Instance.ChangeHousehold(ZoneManager.Instance.GetLotPerimeterZoneObjectByGUID(Session.PickHousehold(0).Data.OwnedLots[0]));
             bool shared = Environment.GetEnvironmentVariable("PMP_HOUSE") == "same" && Environment.GetEnvironmentVariable("PMP_TEST") == "card";
             int Talkers(AssetHousehold h) => h.Data.Characters.Count(c => CharacterManager.Instance.GetCharacterByGUID(c)?.Data.Age >= 18);
-            if (shared && Talkers(HouseholdManager.Instance.CurrentHousehold) < 2)   // a family that can talk among themselves
+            if ((shared || Environment.GetEnvironmentVariable("PMP_TEST") == "chat") && Talkers(HouseholdManager.Instance.CurrentHousehold) < 2)   // a family that can talk among themselves
                 LotManager.Instance.ChangeHousehold(HouseholdManager.Instance.AllHouseholds.Where(h => Talkers(h) >= 2).SelectMany(h => h.Data.OwnedLots).Select(ZoneManager.Instance.GetLotPerimeterZoneObjectByGUID).First(z => z != null));
             yield return new WaitForSecondsRealtime(shared ? 12 : 3);
             ParaTime.SetTimeSpeed(0);
@@ -49,7 +49,31 @@ namespace ParalivesOnline
             else if (Environment.GetEnvironmentVariable("PMP_TEST") == "misc") StartCoroutine(MiscTest.Host());
             else if (Environment.GetEnvironmentVariable("PMP_TEST") == "see") StartCoroutine(SeeTest.Host());
             else if (Environment.GetEnvironmentVariable("PMP_TEST") == "life") StartCoroutine(LifeTest.Host());
+            else if (Environment.GetEnvironmentVariable("PMP_TEST") == "chat") { CharacterManager.Instance.SelectCharacter(HouseholdManager.Instance.GetCharactersInCurrentHousehold().First(), 0); StartCoroutine(Chat("host")); }
             else StartCoroutine(SelfTest.SteamLoop());
+        }
+
+        // -Test chat: each side says something, both must receive it and see two names.
+        private static IEnumerator Chat(string side)
+        {
+            while (!(Session.Active && Social.Players.Count > 1)) yield return null;
+            yield return new WaitForSecondsRealtime(5);
+            Social.Say($"hola desde {side} <size=300>ñ");
+            yield return new WaitForSecondsRealtime(5);
+            Social.Open();
+            yield return new WaitForSecondsRealtime(1);
+            bool ok = Social.Log.Exists(l => l.Contains("desde host ‹size=300›ñ")) && Social.Log.Exists(l => l.Contains("desde client")) && Social.Players.TrueForAll(p => p.character != 0);
+            SelfTest.Report("chat", ok && Social.Typing, $"typing {Social.Typing}, players {string.Join("; ", Social.Players)}, log {string.Join(" | ", Social.Log)}");
+            ScreenCapture.CaptureScreenshot($"{DataPathPatch.Override}/chat.png");
+
+            // The host selects a relative: the name must leave the first Para and follow, on both screens.
+            ulong before = Social.Players[0].character;
+            yield return new WaitForSecondsRealtime(3);
+            if (side == "host") CharacterManager.Instance.SelectCharacter(HouseholdManager.Instance.GetCharactersInCurrentHousehold().Last(c => c != before), 0);
+            yield return new WaitForSecondsRealtime(5);
+            ulong after = Social.Players[0].character;
+            SelfTest.Report("chat-switch", after != before && Social.Players.Count == 2, $"host name {before} -> {after}, players {Social.Players.Count}");
+            ScreenCapture.CaptureScreenshot($"{DataPathPatch.Override}/switch.png");
         }
 
         private IEnumerator RunBot()
@@ -72,6 +96,7 @@ namespace ParalivesOnline
             Plugin.Log.LogInfo("floor interactions: " + string.Join(", ", floor.Select(g => settings.GetInteractionByGUID(g)?.DisplayName)));
             ulong me = HouseholdManager.Instance.GetCharactersInCurrentHousehold().Last();
             CharacterManager.Instance.SelectCharacter(me, 0);
+            if (Environment.GetEnvironmentVariable("PMP_TEST") == "chat") StartCoroutine(Chat("client"));
             var rng = new System.Random(1);
             var script = new[] { "GoHere", "GoHere", "SitOnFloor", "GoHere", "Dance" }
                 .Select(n => floor.Find(g => settings.GetInteractionByGUID(g)?.DisplayName == n)).ToArray();

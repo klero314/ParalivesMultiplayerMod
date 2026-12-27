@@ -15,7 +15,7 @@ namespace ParalivesOnline
     // resulting state and let the game's own view systems draw it. Clients only send orders.
     public class Session : MonoBehaviour
     {
-        public const int Protocol = 7;
+        public const int Protocol = 8;
         public const int MaxPlayers = 4;
         private const float SnapshotInterval = 0.1f;
         public static readonly string GameBuild = typeof(AssetCharacter).Module.ModuleVersionId.ToString();   // Application.version barely changes between patches
@@ -177,6 +177,7 @@ namespace ParalivesOnline
                 case Msg.Picked: Pickers.Answer(peer, r); break;
                 case Msg.Travel: Travel.Receive(peer, r); break;
                 case Msg.Report: BetaReport.Receive(peer, r); break;
+                case Msg.Who: case Msg.Chat: Social.FromClient(peer, type, r); break;
                 case Msg.View: { bool looking = r.ReadBoolean(); var at = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); peer.View = looking ? at : (Vector3?)null; } break;
 
                 case Msg.Speed:
@@ -402,6 +403,7 @@ namespace ParalivesOnline
                 case Msg.Birth: Births.Receive(r); break;
                 case Msg.Pick: Pickers.Receive(r); break;
                 case Msg.Check: BetaReport.Compare(r); break;
+                case Msg.Who: case Msg.Chat: Social.FromHost(type, r); break;
             }
         }
 

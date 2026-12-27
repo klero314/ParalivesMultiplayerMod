@@ -5,7 +5,7 @@ Qué poner en cada campo al crear la página. Los nombres de los campos pueden v
 | Campo | Texto |
 |---|---|
 | Nombre | Paralives Online - Multiplayer (Beta) |
-| Versión | 0.3.0-beta |
+| Versión | 0.4.0-beta |
 | Categoría | La más cercana a «Gameplay» o «Utilities» |
 | Autor | BebetoDev |
 | Requisitos | BepInEx 5.4.23 (x64, Mono). El instalador ya lo trae; hace falta solo con el .zip |
@@ -22,23 +22,19 @@ Pega entero `description.bbcode.txt` en el modo BBCode. Sus enlaces funcionan cu
 
 | Archivo | Tipo | Descripción |
 |---|---|---|
-| `ParalivesOnline-0.3.0-beta.zip` | Principal | Manual install. Needs BepInEx 5.4.23 (x64, Mono). / Instalación manual. Necesita BepInEx 5.4.23 (x64, Mono). |
-| `ParalivesOnline-0.3.0-beta-Setup.exe` | Opcional | Installer, includes BepInEx. English and Spanish. / Instalador, incluye BepInEx. En inglés y español. |
+| `ParalivesOnline-0.4.0-beta.zip` | Principal | Manual install. Needs BepInEx 5.4.23 (x64, Mono). / Instalación manual. Necesita BepInEx 5.4.23 (x64, Mono). |
+| `ParalivesOnline-0.4.0-beta-Setup.exe` | Opcional | Installer, includes BepInEx. English and Spanish. / Instalador, incluye BepInEx. En inglés y español. |
 
-## Cambios de la 0.3.0
+## Cambios de la 0.4.0
 
 **English**
-- Guests can go to the doctor.
-- Orders given while a character was walking are no longer lost.
-- Computers work again after moving the desk or chair.
-- Far fewer pauses for hosts and guests.
+- In-game chat: press Enter. It uses the game's own font and panels.
+- Each player's Steam name floats above the Para they have selected.
 - All players must update: older versions cannot connect.
 
 **Español**
-- El invitado puede ir al médico.
-- Ya no se pierden las órdenes dadas mientras un personaje camina.
-- El ordenador vuelve a funcionar tras mover el escritorio o la silla.
-- Muchas menos pausas para anfitrión e invitado.
+- Chat dentro del juego: pulsa Enter. Usa la letra y los paneles del propio juego.
+- El nombre de Steam de cada jugador flota sobre el Para que tiene seleccionado.
 - Todos deben actualizar: las versiones anteriores no pueden conectarse.
 
 ## Imágenes
@@ -56,7 +52,7 @@ Falta una captura del panel F8 con la partida abierta. El modo cámara lo oculta
 
 ## Antes de pulsar «Publicar»
 
-- [x] Jugar una sesión con la 0.3.0 entre dos PC (25-12-2026).
+- [ ] Jugar una sesión con la 0.4.0 entre dos PC.
 - [ ] Leer las reglas de Nexus y las condiciones de Paralives.
 - [ ] Decidir la imagen del instalador, que usa arte de Paralives.
 - [x] Licencia del código: MIT.

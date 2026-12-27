@@ -9,7 +9,7 @@ namespace ParalivesOnline
     [BepInPlugin("paralives.online", "Paralives Online", Version)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Version = "0.3.0";
+        public const string Version = "0.4.0";
         internal static ManualLogSource Log;
         public static bool Testing => DataPathPatch.Override != null && TestDriver.Mode != null;
 
@@ -20,6 +20,7 @@ namespace ParalivesOnline
             new Harmony("paralives.online").PatchAll();
             gameObject.AddComponent<Session>();
             gameObject.AddComponent<Panel>();
+            gameObject.AddComponent<Social>();
             if (BetaReport.On) gameObject.AddComponent<BetaReport>();
             if (TestDriver.Mode != null) gameObject.AddComponent<TestDriver>();
             Log.LogInfo($"boot unity={Application.unityVersion} data={Application.persistentDataPath}");

@@ -44,6 +44,8 @@ Windows may show "unknown publisher" because the installer is not signed. If you
 
 On a local network, the friend types the host's address in the F8 panel (TCP port 7890). That connection has no password or encryption, so only use it on a network you trust.
 
+Once connected, press **Enter** to chat. Each player's Steam name floats above the Para they have selected.
+
 ## Good to know
 
 - The world lives in the host's save. When the host leaves, the session ends.
@@ -63,7 +65,7 @@ On a local network, the friend types the host's address in the F8 panel (TCP por
 
 The beta records online sessions to find bugs: errors, performance, CPU, graphics card, RAM and Windows version, the orders you give, and character data that differs between PCs, which may include names and texts you wrote. It also saves the notes with a picture that you choose to send.
 
-It does not record your Windows or Steam name, or your voice. **Nothing is uploaded to the internet.** A guest's record goes to the host's PC, and you can turn that off in the F8 panel before joining. Details in [BETA.txt](docs/BETA.txt).
+It does not record your Windows or Steam name, or your voice. The picture you send with a note is your screen, so it shows player names and the chat. **Nothing is uploaded to the internet.** A guest's record goes to the host's PC, and you can turn that off in the F8 panel before joining. Details in [BETA.txt](docs/BETA.txt).
 
 ## Report a bug
 

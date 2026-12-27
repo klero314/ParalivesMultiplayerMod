@@ -14,6 +14,7 @@ Play Paralives with your friends, from 2 to 4 players in the same town. Live in 
 [*]Give orders to your characters: cook, shower, sleep, work, talk, play cards, travel, go to the doctor.
 [*]Build and decorate your home. The others see the changes.
 [*]Have babies, adopt, and invite neighbours.
+[*]Chat with the others: press [b]Enter[/b]. Each player's Steam name floats above the Para they have selected.
 [*]Invite friends through Steam, without opening ports. Local network also works.
 [/list]
 
@@ -74,7 +75,7 @@ On a local network, the friend types the host's address in the F8 panel (TCP por
 
 The beta records online sessions to find bugs: errors, performance, CPU, graphics card, RAM and Windows version, the orders you give, and character data that differs between PCs, which may include names and texts you wrote. It also saves the notes with a picture that you choose to send.
 
-It does not record your Windows or Steam name, or your voice. [b]Nothing is uploaded to the internet.[/b] A guest's record goes to the host's PC, and you can turn that off in the F8 panel before joining. Details in [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/docs/BETA.txt]BETA.txt[/url].
+It does not record your Windows or Steam name, or your voice. The picture you send with a note is your screen, so it shows player names and the chat. [b]Nothing is uploaded to the internet.[/b] A guest's record goes to the host's PC, and you can turn that off in the F8 panel before joining. Details in [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/docs/BETA.txt]BETA.txt[/url].
 
 [size=5][b]Report a bug[/b][/size]
 
@@ -109,6 +110,7 @@ Juega a Paralives con tus amigos, de 2 a 4 jugadores en el mismo pueblo. Vivid e
 [*]Dar órdenes a tus personajes: cocinar, ducharse, dormir, trabajar, conversar, jugar cartas, viajar, ir al médico.
 [*]Construir y decorar tu casa. Los demás ven los cambios.
 [*]Tener bebés, adoptar e invitar a vecinos.
+[*]Chatear con los demás: pulsa [b]Enter[/b]. El nombre de Steam de cada jugador flota sobre el Para que tiene seleccionado.
 [*]Invitar a tus amigos por Steam, sin abrir puertos. También funciona en red local.
 [/list]
 
@@ -169,7 +171,7 @@ En red local, el amigo escribe la dirección del anfitrión en el panel F8 (puer
 
 La beta registra las sesiones en línea para encontrar fallos: errores, rendimiento, CPU, gráfica, RAM y versión de Windows, las órdenes que das y los datos de personajes que difieren entre los PC, que pueden incluir nombres y textos que escribiste. También guarda las notas con foto que decidas enviar.
 
-No registra tu nombre de Windows ni de Steam, ni tu voz. [b]Nada se sube a internet.[/b] El registro del invitado va al PC del anfitrión, y puedes desactivarlo en el panel F8 antes de entrar. Más detalles en [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/docs/BETA.txt]BETA.txt[/url].
+No registra tu nombre de Windows ni de Steam, ni tu voz. La foto que envías con una nota es tu pantalla: se ven los nombres de los jugadores y el chat. [b]Nada se sube a internet.[/b] El registro del invitado va al PC del anfitrión, y puedes desactivarlo en el panel F8 antes de entrar. Más detalles en [url=https://github.com/klero314/ParalivesMultiplayerMod/blob/main/docs/BETA.txt]BETA.txt[/url].
 
 [size=5][b]Avisar de un fallo[/b][/size]
 

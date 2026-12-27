@@ -44,6 +44,8 @@ Windows puede avisar de "editor desconocido" porque el instalador no está firma
 
 En red local, el amigo escribe la dirección del anfitrión en el panel F8 (puerto TCP 7890). Esa conexión no tiene contraseña ni cifrado: úsala solo en una red de confianza.
 
+Ya conectados, pulsa **Enter** para chatear. El nombre de Steam de cada jugador flota sobre el Para que tiene seleccionado.
+
 ## Conviene saber
 
 - El mundo está en la partida del anfitrión. Cuando el anfitrión sale, la sesión termina.
@@ -63,7 +65,7 @@ En red local, el amigo escribe la dirección del anfitrión en el panel F8 (puer
 
 La beta registra las sesiones en línea para encontrar fallos: errores, rendimiento, CPU, gráfica, RAM y versión de Windows, las órdenes que das y los datos de personajes que difieren entre los PC, que pueden incluir nombres y textos que escribiste. También guarda las notas con foto que decidas enviar.
 
-No registra tu nombre de Windows ni de Steam, ni tu voz. **Nada se sube a internet.** El registro del invitado va al PC del anfitrión, y puedes desactivarlo en el panel F8 antes de entrar. Más detalles en [BETA.txt](docs/BETA.txt).
+No registra tu nombre de Windows ni de Steam, ni tu voz. La foto que envías con una nota es tu pantalla: se ven los nombres de los jugadores y el chat. **Nada se sube a internet.** El registro del invitado va al PC del anfitrión, y puedes desactivarlo en el panel F8 antes de entrar. Más detalles en [BETA.txt](docs/BETA.txt).
 
 ## Avisar de un fallo
 

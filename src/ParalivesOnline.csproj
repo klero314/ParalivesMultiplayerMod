@@ -14,7 +14,7 @@
     <Reference Include="$(GameDir)\BepInEx\core\BepInEx.dll" Private="false" />
     <Reference Include="$(GameDir)\BepInEx\core\0Harmony.dll" Private="false" />
     <Reference Include="$(Managed)\Paralives.dll" Private="false" />
-    <Reference Include="$(Managed)\Newtonsoft.Json.dll;$(Managed)\Facepunch.Steamworks.Win64.dll;$(Managed)\UnityEngine.TextRenderingModule.dll;$(Managed)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(Managed)\Newtonsoft.Json.dll;$(Managed)\Facepunch.Steamworks.Win64.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\UnityEngine.TextRenderingModule.dll;$(Managed)\UnityEngine.InputLegacyModule.dll" Private="false" />
     <Reference Include="$(Managed)\Kybernetik.Animancer.dll" Private="false" />
     <Reference Include="$(Managed)\Unity.Mathematics.dll;$(Managed)\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.IMGUIModule.dll;$(Managed)\UnityEngine.JSONSerializeModule.dll;$(Managed)\UnityEngine.ScreenCaptureModule.dll;$(Managed)\UnityEngine.ImageConversionModule.dll;$(Managed)\UnityEngine.AnimationModule.dll;$(Managed)\UnityEngine.PhysicsModule.dll;$(Managed)\UnityEngine.UI.dll" Private="false" />

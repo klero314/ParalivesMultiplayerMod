@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace ParalivesOnline
 {
-    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report, Pick, Picked, View, Travel }
+    public enum Msg : byte { Hello, World, Ready, Snapshot, Order, Cancel, Dropped, Data, Edit, Item, ItemGone, Lot, Trade, Package, Notify, Outcome, Card, Inject, Speed, Loaded, Proxy, Welcome, Birth, Check, Report, Pick, Picked, View, Travel, Who, Chat }
 
     public interface IPipe
     {
@@ -25,6 +25,9 @@ namespace ParalivesOnline
 
         public readonly ConcurrentQueue<(Msg type, byte[] body)> Inbox = new ConcurrentQueue<(Msg, byte[])>();
         public string Name = "player";
+        public bool FromSteam => !(_pipe is TcpPipe);   // then Name is verified, not an address
+        public string Nick;
+        public ulong Looking;   // the Para this player has selected
         private readonly IPipe _pipe;
         private int _closed;
 

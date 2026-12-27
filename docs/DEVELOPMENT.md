@@ -24,6 +24,7 @@ Abre dos copias del juego. La ventana **host** es tuya; la **client** la maneja 
 | `-HostAuto -Test life` | Buscar trabajo y usar el teléfono, pintar la casa, dormir y viajar con el mapa, como invitado |
 | `-HostAuto -Test orders` | Órdenes del invitado que se perdían: médico, ordenador con silla, interrumpir una caminata |
 | `-HostAuto -Test beta` | Provoca fallos para comprobar que el informe de la beta los recoge |
+| `-HostAuto -Test chat` | El chat llega a ambos lados y cada uno ve los dos nombres; deja `chat.png` en `testenv\*\data` |
 | `-HostAuto -Test card` | Solo la prueba de conversar y jugar una carta |
 | `-House same` | El bot vive en tu misma casa |
 | `-HostAuto` | Ambos lados automáticos, con todas las pruebas |
@@ -55,6 +56,7 @@ Las copias usan `testenv\`: no tocan tus partidas ni la instalación de Steam. N
 | `src/Presence.cs` | Qué personajes tienen modelo en cada PC |
 | `src/Pickers.cs` | Ventanas de «elige un personaje» |
 | `src/Panel.cs` | Panel F8 |
+| `src/Social.cs` | Chat y nombre del jugador sobre su Para |
 | `installer/` | Instalador (Inno Setup) y sus imágenes |
 | `src/TestDriver.cs`, `SelfTest.cs`, `HomeTest.cs`, `MiscTest.cs` | Bot y pruebas |
 | `reference/` | Juego descompilado, solo local, nunca publicar |

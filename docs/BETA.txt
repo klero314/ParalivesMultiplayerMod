@@ -7,6 +7,7 @@ Qué se graba: errores, rendimiento, modelo de CPU y gráfica, RAM y versión de
 los datos de los personajes que se ven distintos en los dos PC (pueden incluir los nombres y textos que les pongas),
 y las notas con foto que mandes tú.
 Qué no se graba: tu nombre de Windows, tu nombre de Steam, tu voz, ni nada de fuera del juego.
+La foto de una nota es tu pantalla: se ven los nombres de Steam de los jugadores y el chat.
 
 A dónde va: nada se sube a internet. El registro del invitado se envía al PC del anfitrión por la conexión de la partida.
 Si no quieres enviarlo, quita la marca «Al unirme, enviar mi registro al anfitrión» en el panel F8 antes de entrar.
@@ -21,6 +22,7 @@ This test version records every online session to find bugs.
 Recorded: errors, performance, CPU and graphics card model, RAM and Windows version, the orders you give to your characters,
 character data that differs between the two PCs (it may include names and texts you gave them), and the notes with a picture that you send.
 Not recorded: your Windows name, your Steam name, your voice, or anything outside the game.
+The picture in a note is your screen: it shows the players' Steam names and the chat.
 
 Where it goes: nothing is uploaded. A guest's record is sent to the host's PC through the game connection.
 If you do not want that, untick "When I join, send my record to the host" in the F8 panel before joining.
